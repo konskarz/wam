@@ -1,5 +1,5 @@
 ; Author: nechai
-; URL: http://nsis.sourceforge.net/Get_all_section_names_of_INI_file
+; URL: https://nsis.sourceforge.io/Get_all_section_names_of_INI_file
 ; Description: Loop over all available sections in an INI file.
 ; Syntax:
 ; ${GetSectionNames} "File" "Function"
@@ -12,9 +12,9 @@
 	; Push $var    ; If $var="StopGetSectionNames" Then exit from function
 ; FunctionEnd
 
-!define GetSectionNames '!insertmacro GetSectionNames'
+!define GetSectionNames `!insertmacro GetSectionNamesCall`
  
-!macro GetSectionNames _FILE _FUNC
+!macro GetSectionNamesCall _FILE _FUNC
 	Push $0
 	Push `${_FILE}`
 	GetFunctionAddress $0 `${_FUNC}`
@@ -35,14 +35,13 @@ Function GetSectionNames
 	Push $8
 	Push $9
  
-	System::Alloc 1024
-	Pop $2
+	System::Call *(&t1024)i.r2
         StrCpy $3 $2
  
-        System::Call "kernel32::GetPrivateProfileSectionNamesA(i, i, t) i(r3, 1024, r0) .r4"
+        System::Call "kernel32::GetPrivateProfileSectionNames(i, i, t)i (r3, 1024, r0).r4"
  
 	enumok:
-        System::Call 'kernel32::lstrlenA(t) i(i r3) .r5'
+        System::Call 'kernel32::lstrlen(t)i (i r3).r5' ; (t) is here to trigger A/W detection
 	StrCmp $5 '0' enumex
  
 	System::Call '*$3(&t1024 .r9)'
@@ -66,8 +65,13 @@ Function GetSectionNames
         StrCmp $9 'StopGetSectionNames' enumex
  
 	; enumnext:
+!if "${NSIS_CHAR_SIZE}" > 1
+	IntOp $5 $5 * ${NSIS_CHAR_SIZE}
+	IntOp $5 $5 + ${NSIS_CHAR_SIZE}
+!else
+	IntOp $5 $5 + 1
+!endif
 	IntOp $3 $3 + $5
-	IntOp $3 $3 + 1
 	goto enumok
  
 	enumex:

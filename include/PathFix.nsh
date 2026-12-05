@@ -44,6 +44,7 @@ Function PathFix
 									Call SeparatorFix
 									DetailPrint "Replace: $7$9 with $8$9 in $5\$6"
 									textreplace::_ReplaceInFile /NOUNLOAD "$5\$6" "$5\$6" "$7$9" "$8$9" "/S=1 /C=0 /AO=1"
+									Pop $4
 									Goto Loop
 			ExitLoop:
 			textreplace::_Unload
