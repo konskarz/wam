@@ -14,22 +14,23 @@ FunctionEnd
 Function ProcessSource
 	IfFileExists "$SRC" 0 +2
 		Return
-	Push $0											; directory/cookies/status
+	Push $0											; directory/header/status
 	Push $1											; download url
 	${ReadINIEntry} "$IST" "url" $1					; ConfigMgr.nsh required
 	IfErrors Errors									; no/blank url property
 		${GetParent} "$SRC" $0						; FileFunc.nsh required
 		IfFileExists "$0" +2
 			CreateDirectory "$0"
-		Push /end
+		Push /END
 		Push "$SRC"
 		Push "$1"
-		${ReadINIEntry} "$IST" "coo" $0				; ConfigMgr.nsh required
+		${ReadINIEntry} "$IST" "hdr" $0				; ConfigMgr.nsh required
 		IfErrors ProcessDownload
-			Push "Cookie: $0"
+			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0	; WordFunc.nsh required
+			Push "$0"
 			Push /HEADER
-			Push /NOCOOKIES
 		ProcessDownload:
+		Push /NOCOOKIES
 		DetailPrint "Download: $1 to $SRC"
 		inetc::get									; Plugins\Inetc required
 		Pop $0
