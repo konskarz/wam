@@ -68,6 +68,7 @@ Function ProcessExtract
 		ZipDLL::extractall "$SRC" "$0"				; Plugins\ZipDLL required
 		Pop $0
 		StrCmp $0 "success" Done
+			DetailPrint "Status: $0"
 			SetErrors
 	Done:
 	Pop $0
