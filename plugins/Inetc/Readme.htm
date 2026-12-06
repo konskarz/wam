@@ -3,12 +3,12 @@
 <UL>
 <LI>1 Links 
 <LI>2 Description 
-<LI>3 Command line 
+<LI>3 Commands
 <UL>
-<LI>3.1 get DLL Function 
-<LI>3.2 post DLL Function 
-<LI>3.3 head DLL Function 
-<LI>3.4 put DLL Function
+<LI>3.1 get
+<LI>3.2 post
+<LI>3.3 head
+<LI>3.4 put
 </UL>
 <LI>4 Examples 
 <LI>5 Credits
@@ -37,17 +37,17 @@ it changes current IE mode to online. NSISdl code fragment was used for progress
 in the "old style" mode. For ftp use "host/path" for file location relative to user's home dir and 
 "host//path" for absolute path.
 
-<h2>Command line</h2>
+<h2>Commands</h2>
 
 Plug-in DLL functions (entry points): get, post, head, put 
 
-<h3>get DLL Function </h3>
+<h3>get</h3>
 
 <i>inetc::get [/PROXY IP:PORT] [/USERNAME PROXY_LOGIN /PASSWORD PROXY_PASSWD] [/NOCOOKIES] 
- [/NOPROXY] [/NOCANCEL] [/CONNECTTIMEOUT TO_SEC]  [/RECEIVETIMEOUT TO_SEC] [/SILENT] 
- [/CAPTION TEXT] [/NOCOOKIES]  [/RESUME RETRY_QUESTION] [/POPUP HOST_ALIAS | /BANNER TEXT] 
- [/CANCELTEXT CANCEL_TEXT] [/QUESTION CANCEL_QUESTION] [/USER_AGENT USER_AGENT_TEXT] 
- [/HEADER HEADER_TEXT] [/TRANSLATE LANG_PARAMS]
+ [/NOPROXY] [/NOCANCEL] [/CONNECTTIMEOUT TO_SEC] [/RECEIVETIMEOUT TO_SEC] [/SILENT] [/WEAKSECURITY]
+ [/CAPTION TEXT] [/NOCOOKIES] [/RESUME RETRY_QUESTION] [/POPUP HOST_ALIAS | /BANNER TEXT] 
+ [/CANCELTEXT CANCEL_TEXT] [/QUESTION CANCEL_QUESTION] [/USERAGENT USER_AGENT_TEXT] 
+ [/HEADER HEADER_TEXT] [/TRANSLATE LANG_PARAMS] [/TOSTACK | /TOSTACKCONV]
  URL1 local_file1 [URL2 local_file2 [...]] [/END]</i>
 <p>This call returns "OK" string if successful, error description string if failed (see included InetLoad.cpp file for a full set of status strings). Usage and result processing samples are included to the package. 
 <p>/PROXY - 
@@ -66,6 +66,8 @@ Sets INTERNET_OPTION_CONNECT_TIMEOUT, seconds, default - IE current parameter va
 Sets INTERNET_OPTION_RECEIVE_TIMEOUT, seconds, default - IE current parameter value. 
 <p>/SILENT - 
 Key hides plug-in' output (both popup dialog and embedded progress bar). Not required if 'SilentInstall silent' mode was defined in script (NSIS 2.03 or later). 
+<p>/WEAKSECURITY - 
+Ignore unknown and revoked certificates
 <p>/RESUME - 
 On the permanent connection/transfer error instead of exit first displays message box with "resume download" question. Useful for dial-up connections and big files - allows user to restore connection and resume download. Default is "Your internet connection seems to have dropped out!\nPlease reconnect and click Retry to resume downloading...". 
 <p>/CAPTION - 
@@ -85,6 +87,12 @@ UserAgent http request header value. Default is "NSIS_Inetc (Mozilla)". 256 char
 Adds or replaces http request header. Common HEADER_TEXT format is "header: value". 
 <p>/NOCOOKIES - 
 Removes cookies from http request 
+<p>/TOSTACK - 
+Outputs the post/get/head response to the NSIS stack rather than to the file (specify an empty string for local_file1, local_file2 etc.)
+<p>/TOSTACKCONV - 
+Outputs the post/get/head response to the NSIS stack while converting character encodings:<br>
+ASCII -> Unicode for the Unicode plug-in build<br>
+Unicode -> ASCII for the ASCII plug-in build
 <p>/END - 
 Allows to limit plug-in stack reading (optional, required if you stores other vars in the stack). 
 <p>/TRANSLATE - 
@@ -100,30 +108,30 @@ POPUP mode parameters:<br>
 With default values:<br>
   URL Downloading Connecting "File Name" Received "File Size" "Remaining Time" "Total Time"<br>
 
-<h3>post DLL Function </h3>
+<h3>post</h3>
 
 <i>inetc::post TEXT2POST [/FILE] [/PROXY IP:PORT] [/NOPROXY] [/NOCANCEL]
- [/USERNAME PROXY_LOGIN  /PASSWORD PROXY_PASSWD] [/TIMEOUT INT_MS] [/SILENT]
+ [/USERNAME PROXY_LOGIN /PASSWORD PROXY_PASSWD] [/TIMEOUT INT_MS] [/SILENT] [/WEAKSECURITY]
  [/CAPTION TEXT] [/POPUP | /BANNER TEXT] [/CANCELTEXT CANCEL_TEXT] 
- [/USER_AGENT USER_AGENT_TEXT] [/TRANSLATE LANG_PARAMS]
+ [/USERAGENT USER_AGENT_TEXT] [/TRANSLATE LANG_PARAMS] [/TOSTACK | /TOSTACKCONV]
  URL1 local_file1 [URL2 local_file2 [...]] [/END]</i>
 <p>Sets POST http mode and defines text string to be used in the POST (http only). Disables auto re-get. No char replaces used (%20 and others). 
 If /FILE presents in command line, TEXT2POST is filename to be sent in POST request. Also 'Filename:' header will be added to HTTP headers. 
 
-<h3>head DLL Function </h3>
+<h3>head</h3>
 
 The same as get, but requests http headers only. Writes raw headers to file. 
 
-<h3>put DLL Function </h3>
+<h3>put</h3>
 
 <i>inetc::put [/PROXY IP:PORT] [/USERNAME PROXY_LOGIN /PASSWORD PROXY_PASSWD] [/NOPROXY]
- [/NOCANCEL] [/TIMEOUT INT_MS] [/SILENT] [/CAPTION TEXT] [/POPUP | /BANNER TEXT] 
- [/CANCELTEXT CANCEL_TEXT] [/USER_AGENT USER_AGENT_TEXT] 
+ [/NOCANCEL] [/TIMEOUT INT_MS] [/SILENT] [/WEAKSECURITY] [/CAPTION TEXT] [/POPUP | /BANNER TEXT] 
+ [/CANCELTEXT CANCEL_TEXT] [/USERAGENT USER_AGENT_TEXT] 
  [/TRANSLATE LANG_PARAMS] URL1 local_file1 [URL2 local_file2 [...]] [/END]</i>
 <p>Return value and parameters (if applicable) are the same as for previous entry point. 
 
 <h2>Examples </h2>
-<pre>  inetc::get "http://dl.zvuki.ru/6306/mp3/12.mp3" "$EXEDIR\12.mp3" \
+<pre>  inetc::put "http://dl.zvuki.ru/6306/mp3/12.mp3" "$EXEDIR\12.mp3" \
      "ftp://dl.zvuki.ru/6306/mp3/11.mp3" "$EXEDIR\11.mp3"
   Pop $0
   inetc::put /BANNER "Cameron Diaz upload in progress..." \
@@ -137,4 +145,9 @@ dlok:
   ...</pre>
 
 <h2>Credits</h2> 
-Many thanks to Backland who offered a simple way to fix NSISdl mode crashes and added 'center parent' function.
+<p>Many thanks to Backland who offered a simple way to fix NSISdl mode crashes, added 'center parent' function, offers few nice design ideas and spent a lot of time testing the plug-in.</p>
+<br>
+<p>v1.0.4.4 by Stuart 'Afrow UK' Welch</p>
+<p>v1.0.5.0..v1.0.5.2 by anders_k</p>
+<br>
+<p>See Contrib\inetc\inetc.cpp for changes.</p>
