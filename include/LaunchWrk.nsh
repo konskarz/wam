@@ -72,14 +72,17 @@ Function SetEnv			; $3 = statement, WordFunc.nsh required
 	Pop $1
 	Pop $0
 FunctionEnd
-!addPluginDir ".\plugins\FindProc"
 Function IsRunning
 	Push $R0						; name/status
 	${GetFileName} "$TRG" $R0		; FileFunc.nsh required, _PATHSTRING _RESULT
-	FindProcDLL::FindProc "$R0"		; Plugins\FindProcDLL required
+	DetailPrint "Find process: $R0"
+	nsExec::ExecToLog '"$SYSDIR\cmd.exe" /C $SYSDIR\tasklist /FO CSV /NH /FI "IMAGENAME eq $R0" | $SYSDIR\find /I "$R0"'
+	Pop $R0
 	ClearErrors
-	StrCmp "$R0" "1" +2
+	StrCmp "$R0" "0" Done
+		DetailPrint "Status: $R0"
 		SetErrors
+	Done:
 	Pop $R0
 FunctionEnd
 Function IsSimple		; ConfigMgr.nsh required
@@ -154,7 +157,7 @@ Function ImportSettings	; BackupAndRestore.nsh required
 	StrCmp "'$PSR'" "''" +2
 		IfFileExists "$PSR" +2
 			Return
-	Push '"$WINDIR\system32\reg.exe" import "$PSR"'
+	Push '"$SYSDIR\reg.exe" import "$PSR"'
 	Call ExecuteToLog
 FunctionEnd
 Function ProcessBackup	; LoopThroughValues.nsh, BackupAndRestore.nsh required

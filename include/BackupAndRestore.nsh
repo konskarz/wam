@@ -1,4 +1,4 @@
-!define REG "$WINDIR\system32\reg.exe"
+!define REG "$SYSDIR\reg.exe"
 Function BackupReg						; $3 = registry key
 	Push $0								; rootkey
 	Push $1								; subkey
