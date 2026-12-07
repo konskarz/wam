@@ -1,16 +1,19 @@
 *****************************************************************
-***             TextReplace NSIS plugin v1.5                  ***
+*              NewTextReplace NSIS plugin v0.4                  *
+*                  by Gringoloco023, 2010                       *
+*            http://portableapps.com/node/21840                 *
+*                          Based on:                            *
+*                TextReplace NSIS plugin v1.5                   *
+*                                                               *
+* 2006 Shengalts Aleksander aka Instructor (Shengalts@mail.ru)  *
 *****************************************************************
 
-2006 Shengalts Aleksander aka Instructor (Shengalts@mail.ru)
-
-
 Features:
+- support added for utf-8 & utf-16LE files
 - Fast search/replacement in text file
-- Case sensitive/insensitive replacement 
+- Case sensitive/insensitive replacement (only for latin characters!!!)
 - Supports strings and pointers to the buffer
 - If no changes possible, output file will be untouched
-- Checks if input file is a binary file
 
 
 **** Search in file ****
@@ -23,8 +26,11 @@ ${textreplace::FindInFile} "[InputFile]" "[FindIt]" "[Options]" $var
 
 "[Options]"     - Search options
 
+	/U=[0|1]
+		/U=0   - UTF-8/ANSI (default)
+		/U=1   - UTF-16LE
 	/S=[0|1]
-		/S=0   - Case insensitive (default)
+		/S=0   - Case insensitive (default) (only for latin characters!!!)
 		/S=1   - Case sensitive (faster)
 	/PI=[0|1]
 		/PI=0  - FindIt is a string (default)
@@ -36,7 +42,6 @@ $var   number of founded strings
        -5   can't get file size of the input file
        -6   can't allocate buffer for input file text
        -7   can't read input file
-       -8   input file is binary or wide character Unicode file 
 
 
 **** Replace in file ****
@@ -53,8 +58,11 @@ ${textreplace::ReplaceInFile} "[InputFile]" "[OuputFile]" "[ReplaceIt]" "[Replac
 
 "[Options]"     - Replace options
 
+	/U=[0|1]
+		/U=0   - UTF-8/ANSI (default)
+		/U=1   - UTF-16LE
 	/S=[0|1]
-		/S=0   - Case insensitive (default)
+		/S=0   - Case insensitive (default) (only for latin characters!!!)
 		/S=1   - Case sensitive (faster)
 	/C=[1|0]
 		/C=1   - Copy the file if no changes made (default)
@@ -80,7 +88,6 @@ $var   number of replacements
        -5   can't get file size of the input file
        -6   can't allocate buffer for input file text
        -7   can't read input file
-       -8   input file is binary or wide character Unicode file 
        -9   can't open output file for writting
        -10  can't allocate buffer for output file text
        -11  can't write to the output file
@@ -97,7 +104,6 @@ $var   pointer to the buffer
        -5   can't get file size of the input file
        -6   can't allocate buffer for input file text
        -7   can't read input file
-       -8   input file is binary or wide character Unicode file 
 
 
 **** Free buffer ****

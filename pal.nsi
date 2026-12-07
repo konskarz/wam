@@ -36,7 +36,7 @@ Elements: variables and functions to init and manage installer sections and page
 */
 !include ".\include\SelectMgr.nsh"
 /*
-Plugins: Plugins\Textreplace
+Plugins: Plugins\NewTextReplace
 Includes: BackupAndRestore.nsh, PathFix.nsh
 Requirements: FileFunc.nsh, WordFunc.nsh, LoopThroughValues.nsh, ConfigMgr.nsh
 Elements: functions and macro to launch the program

@@ -144,8 +144,8 @@ Function FixFileAttr	; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
-!addPluginDir ".\plugins\Textreplace"
-!include ".\include\PathFix.nsh"			; Plugins\Textreplace, WordFunc.nsh required
+!addPluginDir ".\plugins\NewTextReplace"
+!include ".\include\PathFix.nsh"			; Plugins\NewTextReplace, WordFunc.nsh required
 Function FixSettings	; PathFix.nsh, ConfigMgr.nsh required
 	StrCmp "'$PFC'" "''" +2
 		IfFileExists "$TMP\$PFC" +2
