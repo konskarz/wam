@@ -1,7 +1,5 @@
 # Personal Computing Method
 
-> Organize and manage digital work and tools in a way that separates concerns, controls replication, and supports reproducibility, to maintain control over data and workflows, reduce risk of data loss, and ensure consistent environments across devices.
-
 ## Data Management
 
 In the Linux world, keeping `/home` on a separate disk partition is commonplace. For most Windows users, however, this is something of an exotic practice. Yet there are compelling reasons for such a separation. The lifecycle of an OS installation is considerably shorter than that of the user's data.
@@ -23,11 +21,10 @@ graph RL
     end
     subgraph doc[Replicated Data]
       subgraph prv[Private Data]
-        bak[Service Backups]
-        share[Synced Data]
+        pt[Private Takeout]
+        ps[Private Share]
       end
       wf[Workflow Data]
-      lib[External Data]
     end
   end
   os[OS]
@@ -35,17 +32,16 @@ graph RL
   removable[[Removable Media]]
 
   removable <-.->|sync| doc
-  cloud <-.->|sync| share & wf
-  cloud -.->|download| dl & bak & lib
+  cloud <-.->|sync| ps & wf
+  cloud -.->|download| dl & pt
 
   classDef private fill:#ead1dc,stroke:#d5a6bd,color:#333;
   classDef current fill:#c9daf8,stroke:#a4c2f4,color:#333;
-  classDef external fill:#d9d2e9,stroke:#b4a7d6,color:#333;
   classDef service fill:#cfe2f3,stroke:#9fc5e8,color:#333;
   classDef device fill:#f4cccc,stroke:#ea9999,color:#333;
-  class bak,share private
+
+  class pt,ps private
   class wf current
-  class lib external
   class cloud service
   class removable device
 ```
@@ -57,9 +53,8 @@ graph RL
 - **OS Components**: OS images, drivers, updates
 - **Workflow Data**: separate workflow data, synchronized via services to keep it editable across devices
 - **Private Data**: separate personal data from workflow data to maintain control and privacy
-- **Service Backups**: backup personal data from external services to reduce risk of loss
-- **Synced Data**: separate personal data synchronized via services to keep it editable across devices
-- **External Data**: separate data for consumption, created by others, to avoid mixing with personal workflows and ensure availability offline across devices
+- **Private Takeout**: backup personal data from external services to reduce risk of loss
+- **Private Share**: separate personal data synchronized via services to keep it editable across devices
 - **Removable Media**: External storage (e.g., SD-card, phone storage) for local replication to ensure availability offline across devices
 - **Cloud**: Cloud Libraries, Services, Storage, Version Control Systems for data consumption and synchronization across devices, use online sync only for actively edited data
 
@@ -67,56 +62,47 @@ graph RL
 
 Windows provides no supported way to relocate the entire user profile — `%USERPROFILE%` (normally `C:\Users\<username>`) — to a separate partition. Moreover, [Microsoft](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-shell-setup-folderlocations-profilesdirectory) does not recommend using even the profile-relocation mechanism — `ProfilesDirectory` (normally `C:\Users`) — that is provided for deployment purposes.
 
-Windows provides built-in support for relocating `Contacts`, `Desktop`, `Documents`, `Downloads`, `Favorites`, `Links`, `Music`, `Pictures`, `Saved Games`, `Searches`, `Videos` folders (`Properties → Location → Move`). The `OneDrive` folder location can be changed through the OneDrive client. On a single-user Windows system, a practical starting point is to relocate `Documents` and `Downloads` to the data volume, for replicated and unreplicated data, respectively. `Documents` is the natural entry point for data that users create and edit. `Downloads` is the standard destination for files arriving from external sources. Anything worth keeping for future reference or offline access can be manually moved from `Downloads` to `Documents\Library`.
+Windows provides built-in support for relocating `Contacts`, `Desktop`, `Documents`, `Downloads`, `Favorites`, `Links`, `Music`, `Pictures`, `Saved Games`, `Searches`, `Videos` folders (`Properties → Location → Move`). The `OneDrive` folder location can be changed through the OneDrive client. On a single-user Windows system, a practical starting point is to relocate `Documents` and `Downloads` to the data volume, for replicated and unreplicated data, respectively. `Documents` is the natural entry point for data that users create and edit. `Downloads` is the standard destination for files arriving from external sources.
 
-Photos and videos created by users, increasingly captured on smartphones, represent personal content whose lifecycle is independent of the computer on which it is stored. Keeping them together in `Documents\Pictures` also reflects the way users commonly create and manage this content. Music and video, by contrast, are predominantly consumed rather than created by users. The corresponding Windows folders can be relocated to `Downloads\Music` and `Downloads\Video`.
-
-`OneDrive` is treated as a separate cloud storage location mapped to `Documents`. Personal and work-related data are kept separate within it. This is incompatible with OneDrive's Known Folder Move feature, which redirects `Documents` into `OneDrive`. Long-term storage of files on the `Desktop` is not optimal. It is better treated as a temporary workspace. Other user profile folders are outside the scope of this mapping due to their specialized roles.
+The `OneDrive` folder, with personal and work-related data stored separately, can be mapped to `D:`. `Pictures`, `Music`, and `Videos` can also be relocated, though the replication mapping depends largely on their content. Other user profile folders are outside the scope of this mapping due to their specialized roles.
 
 ```mermaid
 graph LR
   subgraph C["Windows Profile (C:)"]
-    CD[Documents]
     CO[OneDrive]
-    CL[Downloads]
+    CD[Documents]
     CP[Pictures]
     CM[Music]
     CV[Videos]
+    CL[Downloads]
   end
   subgraph D["Data Volume (D:)"]
-    subgraph doc[Documents]
-      share["OneDrive – Personal"]
-      wf["OneDrive - [OrganizationName]"]
-      pic[Pictures]
-      lib[Library]
-    end
-    subgraph dl[Downloads]
-      mus[Music]
-      vid[Video]
-    end
+    wf["OneDrive - [OrganizationName]"]
+    ps["OneDrive - Personal"]
+    doc[Documents]
+    pic[Pictures]
+    mus[Music]
+    vid[Videos]
+    dl[Downloads]
   end
   cloud([Cloud])
   removable[[Removable Media]]
 
+  CO -->|relocate| D
   CD -->|relocate| doc
-  CO -->|relocate| doc
-  CL -->|relocate| dl
   CP -->|relocate| pic
   CM -->|relocate| mus
   CV -->|relocate| vid
-  dl -->|keep| lib
-  share <-.->|sync| cloud
-  wf <-.->|sync| cloud
-  doc <-.->|sync| removable
+  CL -->|relocate| dl
+  ps & wf <-.->|sync| cloud
+  wf & ps & doc <-.->|sync| removable
 
-  classDef external fill:#d9d2e9,stroke:#b4a7d6,color:#333;
   classDef private fill:#ead1dc,stroke:#d5a6bd,color:#333;
   classDef current fill:#c9daf8,stroke:#a4c2f4,color:#333;
   classDef service fill:#cfe2f3,stroke:#9fc5e8,color:#333;
   classDef device fill:#f4cccc,stroke:#ea9999,color:#333;
 
-  class lib external
-  class pic,share private
+  class doc,ps private
   class wf current
   class cloud service
   class removable device
@@ -124,14 +110,12 @@ graph LR
 
 ```mermaid
 graph LR
-  A[ ]:::external ~~~|External data| K[ ]
-  B[ ]:::private ~~~|Private data| L[ ]
-  C[ ]:::current ~~~|Workflow Data| M[ ]
-  classDef external fill:#d9d2e9,stroke:#b4a7d6,color:#333;
-  classDef private fill:#ead1dc,stroke:#d5a6bd,color:#333;
+  A[ ]:::current ~~~|Workflow Data| K[ ]
+  B[ ]:::private ~~~|Private Data| L[ ]
   classDef current fill:#c9daf8,stroke:#a4c2f4,color:#333;
+  classDef private fill:#ead1dc,stroke:#d5a6bd,color:#333;
   classDef transparent fill:transparent,stroke:transparent;
-  class K,L,M transparent;
+  class K,L transparent;
 ```
 
 ## Environment Management
@@ -152,13 +136,11 @@ graph LR
         apps[App Components]
         sys[OS Components]
       end
-      subgraph doc[Documents]
-        subgraph HO["OneDrive - [OrganizationName]"]
-          proj[Projects]
-          subgraph env[Environment Management]
-            wam[App Management]
-            wpt[OS Management]
-          end
+      subgraph HO["OneDrive - [OrganizationName]"]
+        proj[Projects]
+        subgraph env[Environment Management]
+          wam[App Management]
+          wpt[OS Management]
         end
       end
     end
@@ -181,7 +163,7 @@ graph LR
   end
   cloud([Cloud])
 
-  doc <-.->|sync| removable
+  HO <-.->|sync| removable
   cloud  <-.->|sync| WO & HO
   wam --> apps
   wpt --> os & sys
