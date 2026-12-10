@@ -1,6 +1,6 @@
 # Windows Application Manager
 
-WAM is an INI-driven NSIS 2 toolkit for building reproducible, portable workflows, automating application deployment and launching. For preparing Windows see [Windows Provisioning Toolkit](https://github.com/konskarz/wpt).
+WAM is an INI-driven NSIS 2 toolkit for building portable workflows, automating application deployment and launching. For preparing Windows see [Windows Provisioning Toolkit](https://github.com/konskarz/wpt).
 
 ## Getting Started
 
@@ -22,7 +22,7 @@ WAM is an INI-driven NSIS 2 toolkit for building reproducible, portable workflow
 
 - Installs applications, skipping any already installed.
 - Can fetch sources from URLs or use pre-downloaded offline files.
-- Can update existing source files, skipping any that are missing, does not track versions automatically
+- Can replace existing source files, skipping any that are missing
 - Handles archive extraction, directory renaming, and multi-step execution pipelines for general-purpose automation.
 - Support batch processing via INI sections.
 - Support multi-select app lists.
@@ -35,7 +35,7 @@ WAM is an INI-driven NSIS 2 toolkit for building reproducible, portable workflow
 ### PAI
 
 - Installs portable applications (no admin required).
-- Can update program directories/files, skipping any that are not installed.
+- Can replace program directories/files, skipping any that are not missing.
 
 ### PAL
 
@@ -114,7 +114,7 @@ graph LR
 ```
 
 - PAL launches portable applications. If the executable is missing, PAL triggers PAI to install it.
-- PAI manages portable applications, installing or updating them from available sources (local or remote).
+- PAI manages portable applications, installing or replacing them from available sources (local or remote).
 - SAI provisions system-level applications that require admin permissions, using available sources (local or remote).
 
 ### Integration
@@ -166,18 +166,9 @@ graph LR
 - Local Sync coordinates local directories and Cloud Storage.
 - Editor accesses Projects and the WAM folder for editing and running applications.
 
-> For a conceptual overview of how WAM fits into a reproducible computing workflow, see the [Personal Computing Method](pcm.md).
-
-## Advantages
-
-- Quickly reproduce complete development environments on Windows.
-- Create portable, isolated setups for testing or work.
-- Automate repetitive installation and update workflows.
-- Serve as a reference for designing reproducible provisioning and deployment workflows.
+> See how WAM fits into the [Personal Computing Method](pcm.md).
 
 ## History
 
 - Developed between 2010–2015.
 - Inspired by [portableapps.com](https://portableapps.com/) (first release 2004).
-- Predates [WinGet](https://github.com/microsoft/winget-cli) (first release 2020).
-- Predates [Scoop](https://github.com/ScoopInstaller/Scoop) (first release 2022).
