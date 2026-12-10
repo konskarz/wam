@@ -10,7 +10,7 @@ Function InitInstall
 		DetailPrint "Source file is not specified"
 		SetErrors
 FunctionEnd
-!addPluginDir ".\plugins\Inetc"
+!addPluginDir ".\vendor\Inetc"
 Function ProcessSource
 	IfFileExists "$SRC" 0 +2
 		Return
@@ -32,7 +32,7 @@ Function ProcessSource
 		ProcessDownload:
 		Push /NOCOOKIES
 		DetailPrint "Download: $1 to $SRC"
-		inetc::get									; Plugins\Inetc required
+		inetc::get									; vendor\Inetc required
 		Pop $0
 		StrCmp $0 "OK" Done
 			DetailPrint "Status: $0"
@@ -60,12 +60,12 @@ Function UpdateSource
 	Errors:
 	SetErrors
 FunctionEnd
-!addPluginDir ".\plugins\ZipDLL"
+!addPluginDir ".\vendor\ZipDLL"
 Function ProcessExtract
 	Push $0											; directory/status
 	${ReadAndExpandINIEntry} "$IST" "unz" $0		; ConfigMgr.nsh required
 	IfErrors Done									; no/blank unz property
-		ZipDLL::extractall "$SRC" "$0"				; Plugins\ZipDLL required
+		ZipDLL::extractall "$SRC" "$0"				; vendor\ZipDLL required
 		Pop $0
 		StrCmp $0 "success" Done
 			DetailPrint "Status: $0"

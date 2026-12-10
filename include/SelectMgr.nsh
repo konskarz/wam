@@ -14,7 +14,7 @@ Var NIB	; next/install button: disable on start and if all sections are deselect
 	Call InitSelect
 !macroend
 !include ".\include\LoopThroughValues.nsh"	; WordFunc.nsh required
-!include ".\include\GetSectionNames.nsh"
+!include ".\vendor\GetSectionNames.nsh"
 Function InitSelect		; ConfigMgr.nsh($AUT,$DLM,$INI), LoopThroughValues.nsh, GetSectionNames.nsh
 	StrCmp "'$AUT'" "''" NoAut
 		SetAutoClose true

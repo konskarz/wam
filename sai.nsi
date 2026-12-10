@@ -36,7 +36,7 @@ Elements: variables and functions to init and manage installer sections and page
 */
 !include ".\include\SelectMgr.nsh"
 /*
-Plugins: Plugins\Inetc, Plugins\ZipDLL
+Plugins: vendor\Inetc, vendor\ZipDLL
 Requirements: ConfigMgr.nsh, FileFunc.nsh
 Elements: functions and macro to process installation
 */

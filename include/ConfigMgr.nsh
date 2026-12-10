@@ -15,7 +15,7 @@ VIAddVersionKey "FileVersion" "${INSTVERS}"
 ; Include
 !include "FileFunc.nsh"
 !include "WordFunc.nsh"
-!include ".\include\GetFolderPath.nsh"
+!include ".\vendor\GetFolderPath.nsh"
 ; Variables
 Var LOC	; located drive
 Var EDR	; installer drive
