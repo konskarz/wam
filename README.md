@@ -1,11 +1,11 @@
 # Windows Application Manager
 
-WAM is an INI-driven NSIS 2 toolkit for building portable workflows, automating application deployment and launching. For preparing Windows see [Windows Provisioning Toolkit](https://github.com/konskarz/wpt).
+WAM is an INI-driven NSIS toolkit for building portable workflows, automating application deployment and launching. For preparing Windows see [Windows Provisioning Toolkit](https://github.com/konskarz/wpt).
 
 ## Getting Started
 
 - Download WAM from the [releases page](https://github.com/konskarz/wam/releases).
-- Run any executable. On first launch, it automatically generates an INI file in the same folder. Each INI contains inline documentation describing all properties and options: [sai.ini](resources/sai.ini), [pai.ini](resources/pai.ini), [pal.ini](resources/pal.ini).
+- Run any executable. On first launch, it automatically generates an INI file in the same folder. Each INI contains inline documentation describing all properties and options: [pai.ini](resources/pai.ini), [pal.ini](resources/pal.ini).
 - Edit the INI to configure applications to install or launch, define download URLs or offline sources, adjust paths, environment variables, and runtime behavior.
 - Use anywhere. Each tool is fully self-contained – just the executable and its INI.
 
@@ -19,7 +19,7 @@ WAM is an INI-driven NSIS 2 toolkit for building portable workflows, automating 
 - Can run with elevated privileges when required.
 - NSIS-based interface for app lists and live logging.
 
-### Installers
+### PAI
 
 - Installs applications, skipping any already installed.
 - Can fetch sources from URLs or use pre-downloaded offline files.
@@ -27,20 +27,10 @@ WAM is an INI-driven NSIS 2 toolkit for building portable workflows, automating 
 - Handles archive extraction, directory renaming, and multi-step execution pipelines for general-purpose automation.
 - Support batch processing via INI sections.
 - Support multi-select app lists.
-
-### SAI
-
-- Installs system-level applications (requires admin).
-- Can create desktop shortcuts and suggest reboot.
-
-### PAI
-
-- Installs portable applications (no admin required).
 - Can replace program directories/files, skipping any that are not missing.
 
 ### PAL
 
-- Launches portable applications (no admin required).
 - Launches one application per execution.
 - Can fallback to installer if the executable is missing.
 - Supports passing command-line arguments to launched applications, environment variable modification, and path adjustments.
@@ -51,13 +41,13 @@ WAM is an INI-driven NSIS 2 toolkit for building portable workflows, automating 
 
 ## Interface
 
-While WAM is designed to run silently, each tool also provides a simple NSIS-based interface for interactive use and live logging, which can help troubleshoot INI configuration or app behavior. Selection: PAI and SAI allow multi-select, PAL – single-select.
+While WAM is designed to run silently, each tool also provides a simple NSIS-based interface for interactive use and live logging, which can help troubleshoot INI configuration or app behavior. Selection: PAI allows multi-select, PAL – single-select.
 
 ### Components
 
 ```
 +--------------------------------------------------+
-| Portable/System Applications Launcher/Installer  |
+| Portable Applications Launcher/Installer         |
 +--------------------------------------------------+
 | C:\Path\To\Tools                                 |
 +--------------------------------------------------+
@@ -76,7 +66,7 @@ While WAM is designed to run silently, each tool also provides a simple NSIS-bas
 
 ```
 +--------------------------------------------------+
-| Portable/System Applications Launcher/Installer  |
+| Portable Applications Launcher/Installer         |
 +--------------------------------------------------+
 | Execute: "C:\Path\To\Tool\executable.exe ..."    |
 +--------------------------------------------------+
@@ -97,26 +87,18 @@ While WAM is designed to run silently, each tool also provides a simple NSIS-bas
 
 ```mermaid
 graph LR
-    subgraph Cloud
-        remotes([Remote binaries])
-    end
     subgraph WAM
         pal{{PAL: runtime shim}}
         pai{{PAI: package manager}}
-        sai{{SAI: system provisioner}}
     end
-    subgraph Apps
-        portable[(Portable Apps)]
-        system[(System Apps)]
-    end
-    pal --> pai & portable
-    pai --> portable & remotes
-    sai --> system & remotes
+    apps[Apps]
+    remotes([Remote binaries])
+    pal --> pai & apps
+    pai --> apps & remotes
 ```
 
 - PAL launches portable applications. If the executable is missing, PAL triggers PAI to install it.
 - PAI manages portable applications, installing or replacing them from available sources (local or remote).
-- SAI provisions system-level applications that require admin permissions, using available sources (local or remote).
 
 ### Integration
 
@@ -126,16 +108,17 @@ graph LR
         launcher{{Launcher}}
         pal{{PAL: runtime shim}}
     end
-    subgraph portable[Portable Apps]
+    subgraph apps[Apps]
         editor{{Editor}}
         filemgr{{File Manager}}
     end
+    OS --> launcher
     launcher --> pal
     pal --> filemgr & editor
     filemgr --> pal
 ```
 
-- Launcher triggers PAL, which acts as a runtime shim to launch portable applications.
+- OS autostart triggers Launcher, which invokes PAL to launch portable applications.
 - PAL can open a file selected in File Manager in the Editor.
 - File Manager can pass file paths back to PAL for processing or launching associated applications.
 
