@@ -88,8 +88,8 @@ While WAM is designed to run silently, each tool also provides a simple NSIS-bas
 ```mermaid
 graph LR
     subgraph WAM
-        pal{{PAL: runtime shim}}
-        pai{{PAI: package manager}}
+        pal{{PAL: runtime engine}}
+        pai{{PAI: deployment engine}}
     end
     apps[Apps]
     remotes([Remote binaries])
@@ -106,7 +106,7 @@ graph LR
 graph LR
     subgraph WAM
         launcher{{Launcher}}
-        pal{{PAL: runtime shim}}
+        pal{{PAL: runtime engine}}
     end
     subgraph apps[Apps]
         editor{{Editor}}
@@ -151,8 +151,3 @@ graph LR
 - Editor accesses Projects and the WAM folder for editing and running applications.
 
 > See how WAM fits into the [Personal Computing Method](pcm.md).
-
-## History
-
-- Developed between 2010–2015.
-- Inspired by [portableapps.com](https://portableapps.com/) (first release 2004).
