@@ -16,6 +16,7 @@ WAM is an INI-driven NSIS 2 toolkit for building portable workflows, automating 
 - Support basic command-line options for controlling installer/launcher behavior.
 - Recognize system and WAM-specific environment variables for portable paths and commands.
 - Can run silently or interactively.
+- Can run with elevated privileges when required.
 - NSIS-based interface for app lists and live logging.
 
 ### Installers

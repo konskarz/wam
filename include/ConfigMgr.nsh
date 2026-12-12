@@ -134,6 +134,7 @@ Function InitConfig
 		StrCpy $DLS "${DDD}"
 	StrCpy $IND "${DINIPATH}"
 	${GetParameters} $CMD			; FileFunc.nsh required
+	Call HandleElevation
 	${ExpandEnvStrPlus} "$CMD" $CMD
 	Call DefineIni
 	${GetParent} "$INI" $IND		; FileFunc.nsh required
@@ -145,6 +146,20 @@ Function InitConfig
 	${ReadOption} "/A=" $AUT
 	StrCmp "'$DLM'" "''" 0 +2
 		StrCpy $DLM ";"				; no/blank dlm property
+FunctionEnd
+Function HandleElevation
+	Push $0
+	StrCpy $0 ""
+	${IsOption} "/E" $0
+	StrCmp "$0" "true" 0 Done
+		StrCpy $0 "$CMD "
+		${WordReplace} "$0" "/E " "" "+" $0
+		StrCmp "$INSTDIR" "${DID}" +2
+			StrCpy $0 "$0 /D=$INSTDIR"
+		ExecShell "runas" "$EXEPATH" "$0"
+		Quit
+	Done:
+	Pop $0	
 FunctionEnd
 Function DefineIni
 	${ReadOption} "/C=" $INI		; FileFunc.nsh required
