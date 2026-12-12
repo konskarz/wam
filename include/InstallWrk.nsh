@@ -60,14 +60,16 @@ Function UpdateSource
 	Errors:
 	SetErrors
 FunctionEnd
-!addPluginDir ".\vendor\ZipDLL"
 Function ProcessExtract
 	Push $0											; directory/status
 	${ReadAndExpandINIEntry} "$IST" "unz" $0		; ConfigMgr.nsh required
 	IfErrors Done									; no/blank unz property
-		ZipDLL::extractall "$SRC" "$0"				; vendor\ZipDLL required
+		InitPluginsDir
+		IfFileExists "$PLUGINSDIR\7za.exe" +2
+			File /oname=$PLUGINSDIR\7za.exe ".\vendor\7za\7za.exe"
+		nsExec::ExecToLog '"$PLUGINSDIR\7za.exe" x "$SRC" -o"$0" -y'
 		Pop $0
-		StrCmp $0 "success" Done
+		StrCmp $0 "0" Done
 			DetailPrint "Status: $0"
 			SetErrors
 	Done:

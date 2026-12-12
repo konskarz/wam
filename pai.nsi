@@ -36,7 +36,8 @@ Elements: variables and functions to init and manage installer sections and page
 */
 !include ".\include\SelectMgr.nsh"
 /*
-Plugins: vendor\Inetc, vendor\ZipDLL
+Plugins: vendor\Inetc
+Tools: vendor\7za
 Requirements: WordFunc.nsh, ConfigMgr.nsh, FileFunc.nsh
 Elements: functions and macro to process installation
 */
