@@ -83,7 +83,7 @@ While WAM is designed to run silently, each tool also provides a simple NSIS-bas
 
 ## Workflows
 
-### Provisioning
+### Integration
 
 ```mermaid
 graph LR
@@ -91,36 +91,25 @@ graph LR
         pal{{PAL: runtime engine}}
         pai{{PAI: deployment engine}}
     end
-    apps[Apps]
-    remotes([Remote binaries])
-    pal --> pai & apps
-    pai --> apps & remotes
-```
-
-- PAL launches portable applications. If the executable is missing, PAL triggers PAI to install it.
-- PAI manages portable applications, installing or replacing them from available sources (local or remote).
-
-### Integration
-
-```mermaid
-graph LR
-    subgraph WAM
-        launcher{{Launcher}}
-        pal{{PAL: runtime engine}}
-    end
     subgraph apps[Apps]
-        editor{{Editor}}
+        launcher{{Launcher}}
         filemgr{{File Manager}}
+        editor{{Editor}}
     end
-    OS --> launcher
-    launcher --> pal
-    pal --> filemgr & editor
-    filemgr --> pal
+    subgraph Cloud
+        remotes([Remote binaries])
+    end
+    OS --> pal --> launcher
+    pal --> pai --> apps
+    pai <-.-> remotes
+    launcher --> pal --> filemgr
+    filemgr --> pal --> editor
 ```
 
-- OS autostart triggers Launcher, which invokes PAL to launch portable applications.
-- PAL can open a file selected in File Manager in the Editor.
-- File Manager can pass file paths back to PAL for processing or launching associated applications.
+- OS autostart triggers PAL to invoke Launcher, which can invoke PAL to launch File Manager.
+- PAL can trigger PAI to install a portable application if the executable is missing.
+- PAI manages portable applications, installing or replacing them from available local or remote sources.
+- File Manager can trigger PAL to launch Editor and pass it the file path.
 
 ### Workspace
 
@@ -148,6 +137,6 @@ graph LR
 
 - Projects are stored locally and version-controlled via Remote VCS.
 - Local Sync coordinates local directories and Cloud Storage.
-- Editor accesses Projects and the WAM folder for editing and running applications.
+- Editor modifies project files and environment configurations.
 
 > See how WAM fits into the [Personal Computing Method](pcm.md).
