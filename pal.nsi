@@ -24,7 +24,7 @@ Requirements: Function Install
 */
 !include ".\include\InstSections.nsh"
 /*
-Includes: FileFunc.nsh, WordFunc.nsh, GetFolderPath.nsh
+Includes: FileFunc.nsh, WordFunc.nsh, WinCore.nsh
 Requirements: ${INSTNAME}, ${INSTDESC}, ${INSTVERS}, ${DINIPATH}
 Elements: Installer attributes, main variables and functions to read ini and cmd
 */

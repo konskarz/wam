@@ -15,7 +15,7 @@ VIAddVersionKey "FileVersion" "${INSTVERS}"
 ; Include
 !include "FileFunc.nsh"
 !include "WordFunc.nsh"
-!include ".\vendor\GetFolderPath.nsh"
+!include "WinCore.nsh"
 ; Variables
 Var LOC	; located drive
 Var EDR	; installer drive
@@ -129,8 +129,8 @@ Function "CheckPath"		; $9 = drive, $R9 = path
 FunctionEnd
 Function InitConfig
 	${GetRoot} "$EXEDIR" $EDR		; FileFunc.nsh required
-	${SHGetKnownFolderPath} "${FOLDERID_Downloads}" "" $DLS	; GetFolderPath.nsh required
-	StrCmp "'$DLS'" "''" 0 +2
+	GetKnownFolderPath $DLS ${FOLDERID_Downloads}
+	IfErrors 0 +2
 		StrCpy $DLS "${DDD}"
 	StrCpy $IND "${DINIPATH}"
 	${GetParameters} $CMD			; FileFunc.nsh required
