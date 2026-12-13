@@ -10,7 +10,7 @@ Function InitInstall
 		DetailPrint "Source file is not specified"
 		SetErrors
 FunctionEnd
-!addPluginDir ".\vendor\Inetc"
+!addPluginDir ".\external\Inetc"
 Function ProcessSource
 	IfFileExists "$SRC" 0 +2
 		Return
@@ -32,7 +32,7 @@ Function ProcessSource
 		ProcessDownload:
 		Push /NOCOOKIES
 		DetailPrint "Download: $1 to $SRC"
-		inetc::get									; vendor\Inetc required
+		inetc::get									; external\Inetc required
 		Pop $0
 		StrCmp $0 "OK" Done
 			DetailPrint "Status: $0"
@@ -66,7 +66,7 @@ Function ProcessExtract
 	IfErrors Done									; no/blank unz property
 		InitPluginsDir
 		IfFileExists "$PLUGINSDIR\7za.exe" +2
-			File /oname=$PLUGINSDIR\7za.exe ".\vendor\7za\7za.exe"
+			File /oname=$PLUGINSDIR\7za.exe ".\external\7za\7za.exe"
 		nsExec::ExecToLog '"$PLUGINSDIR\7za.exe" x "$SRC" -o"$0" -y'
 		Pop $0
 		StrCmp $0 "0" Done
