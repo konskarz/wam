@@ -1,4 +1,7 @@
-; Variables
+!include "WordFunc.nsh"
+!include "FileFunc.nsh"
+!include ".\include\BackupAndRestore.nsh"
+
 Var IST	; installer section text, same as INI section name in SelectMgr.nsh
 Var TRG	; main program executable to launch
 Var ARG	; command line arguments for main program executable
@@ -6,13 +9,14 @@ Var PTH	; string to prepend to %PATH% environment variable
 Var ENV	; list of environment variables to set separated by $DLM
 Var LFL	; list of local files to monitor (backup, remove, restore) separated by $DLM
 Var LDL	; list of local directories to monitor (backup, remove, restore) separated by $DLM
-Var LRL	; list of local registy keys to monitor (backup, remove, restore) separated by $DLM
+Var LRL	; list of local registry keys to monitor (backup, remove, restore) separated by $DLM
 Var TMP	; temporary directory with program settings, default: $TEMP\$IST
 Var PSD	; program settings directory to copy in $TMP
 Var PSR	; program settings registry file(*.reg) to import
 Var PFC	; path fix configuration file in $TMP with search and replace values separated by $DLM
 Var PRE	; command to execute after applying $PSD, $PFC, $PSR
-Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL, spm: semi portable mode
+Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL, spm: semi-portable mode
+
 Function InitLaunch		; LoopThroughValues.nsh
 	Pop $IST									; _sectionindex
 	SectionGetText $IST $IST
@@ -43,6 +47,7 @@ Function InitLaunch		; LoopThroughValues.nsh
 	Pop $0
 	ClearErrors
 FunctionEnd
+
 Function SetPath
 	Push $0								; buffer
 	Push $1								; path
@@ -54,7 +59,8 @@ Function SetPath
 	Pop $1
 	Pop $0
 FunctionEnd
-Function SetEnv			; $3 = statement, WordFunc.nsh required
+
+Function SetEnv			; $3 = statement
 	Push $0								; buffer
 	Push $1								; name
 	Push $2								; value
@@ -72,9 +78,10 @@ Function SetEnv			; $3 = statement, WordFunc.nsh required
 	Pop $1
 	Pop $0
 FunctionEnd
+
 Function IsRunning
 	Push $R0						; name/status
-	${GetFileName} "$TRG" $R0		; FileFunc.nsh required, _PATHSTRING _RESULT
+	${GetFileName} "$TRG" $R0		; target/result
 	DetailPrint "Find process: $R0"
 	nsExec::ExecToLog '"$SYSDIR\cmd.exe" /C $SYSDIR\tasklist /FO CSV /NH /FI "IMAGENAME eq $R0" | $SYSDIR\find /I "$R0"'
 	Pop $R0
@@ -85,6 +92,7 @@ Function IsRunning
 	Done:
 	Pop $R0
 FunctionEnd
+
 Function IsSimple		; ConfigMgr.nsh required
 	${ReadAndExpandIniEntry} "$IST" "lfl" $LFL
 	${ReadAndExpandIniEntry} "$IST" "ldl" $LDL
@@ -98,14 +106,16 @@ Function IsSimple		; ConfigMgr.nsh required
 	StrCmp "'$LFL$LDL$LRL$PSD$PSR$PFC$PRE$PST'" "''" +2
 		SetErrors
 FunctionEnd
+
 Function IsSemiPortable
 	ClearErrors
 	StrCmp "$PST" "spm" +2
 		SetErrors
 FunctionEnd
+
 Function ExecuteAndContinue
 	Push $R0						; path
-	${GetParent} "$TRG" $R0			; FileFunc.nsh required, _PATHSTRING _RESULT
+	${GetParent} "$TRG" $R0			; target/result
 	SetOutPath "$R0"				; Some programs attempt to read from it
 	Pop $R0
 	StrCmp "'$ARG'" "''" NoArg
@@ -119,33 +129,36 @@ Function ExecuteAndContinue
 	IfErrors 0 +2
 		Exec '"$TRG"'
 FunctionEnd
-!include ".\include\BackupAndRestore.nsh"	; WordFunc.nsh required
+
 Function ProcessSetup
 	${ReadAndExpandIniEntry} "$IST" "tmp" $TMP	; ConfigMgr.nsh required
 	IfErrors 0 +2
 		StrCpy $TMP "$TEMP\$IST"
-	IfFileExists "$TMP" +2						; semi portable mode
+	IfFileExists "$TMP" +2						; semi-portable mode
 		Call CopySettings
 	Call FixSettings
 	Call ImportSettings
 	StrCmp "'$PRE'" "''" +3
 		Push '$PRE'
-		Call ExecuteToLog						; BackupAndRestore.nsh required
+		Call ExecuteToLog
 FunctionEnd
+
 Function CopySettings
 	StrCmp "'$PSD'" "''" +2
 		IfFileExists "$PSD" +2
 			Return
 	CreateDirectory "$TMP"
 	CopyFiles /SILENT "$PSD\*.*" "$TMP"
-	${Locate} "$TMP" "/L=F" "FixFileAttr"		; FileFunc.nsh required
+	${Locate} "$TMP" "/L=F" "FixFileAttr"
 FunctionEnd
+
 Function FixFileAttr	; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
-!addPluginDir ".\external\NewTextReplace"
-!include ".\include\PathFix.nsh"			; external\NewTextReplace, WordFunc.nsh required
+
+!include ".\include\PathFix.nsh"
+
 Function FixSettings	; PathFix.nsh, ConfigMgr.nsh required
 	StrCmp "'$PFC'" "''" +2
 		IfFileExists "$TMP\$PFC" +2
@@ -153,13 +166,15 @@ Function FixSettings	; PathFix.nsh, ConfigMgr.nsh required
 	DetailPrint "PathFix: $TMP\$PFC"
 	${PathFix} "$TMP\$PFC" "$DLM" "ExpandEnvStrPlus"		; _file _delimiter _function
 FunctionEnd
-Function ImportSettings	; BackupAndRestore.nsh required
+
+Function ImportSettings
 	StrCmp "'$PSR'" "''" +2
 		IfFileExists "$PSR" +2
 			Return
 	Push '"$SYSDIR\reg.exe" import "$PSR"'
 	Call ExecuteToLog
 FunctionEnd
+
 Function ProcessBackup	; LoopThroughValues.nsh, BackupAndRestore.nsh required
 	StrCmp "'$LRL'" "''" NoLrl
 		${LoopThroughValues} "$LRL" "$DLM" "BackupReg"		; _values _delimiter _function
@@ -171,6 +186,7 @@ Function ProcessBackup	; LoopThroughValues.nsh, BackupAndRestore.nsh required
 		${LoopThroughValues} "$LDL" "$DLM" "BackupDir"		; _values _delimiter _function
 	NoLdl:
 FunctionEnd
+
 Function ExecuteAndWait
 	StrCpy $TRG '"$TRG"'
 	StrCmp "'$ARG'" "''" +2
@@ -179,13 +195,15 @@ Function ExecuteAndWait
 	ExecWait $TRG
 	SetOutPath "$PROFILE"
 FunctionEnd
+
 Function ProcessRemove
 	StrCmp "'$PST'" "''" +3
 		Push '$PST'
-		Call ExecuteToLog			; BackupAndRestore.nsh required
+		Call ExecuteToLog
 	IfFileExists "$TMP" 0 +2
 		RMDir /r "$TMP\"
 FunctionEnd
+
 Function ProcessRestore	; LoopThroughValues.nsh, BackupAndRestore.nsh required
 	StrCmp "'$LDL'" "''" NoLdl
 		${LoopThroughValues} "$LDL" "$DLM" "RestoreDir"		; _values _delimiter _function

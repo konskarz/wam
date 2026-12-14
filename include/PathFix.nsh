@@ -1,4 +1,7 @@
+!include "WordFunc.nsh"
+
 !define PathFix '!insertmacro PathFix'
+
 !macro PathFix _CONFIG_FILE _DELIMITER _FUNC
 	Push $0
 	GetFunctionAddress $0 "${_FUNC}"
@@ -8,6 +11,9 @@
 	Call PathFix
 	Pop $0
 !macroend
+
+!addPluginDir ".\external\NewTextReplace"
+
 Function PathFix
 	ClearErrors
 	Exch $0		; _CONFIG_FILE
@@ -62,6 +68,7 @@ Function PathFix
 	Pop $1
 	Pop $0
 FunctionEnd
+
 Function GetReplacement	;$2=FUNCTION, $5: SOURCE_DIR, $7: SEARCH_TEXT, $8: REPLACEMENT
 	StrCmp "$7" "%PFCDIR%" +1 +3
 		StrCpy $8 "$5"
@@ -73,6 +80,7 @@ Function GetReplacement	;$2=FUNCTION, $5: SOURCE_DIR, $7: SEARCH_TEXT, $8: REPLA
 		Return
 	SetErrors
 FunctionEnd
+
 Function SeparatorFix	; $8: REPLACEMENT, $9: FILE_SEPARATOR
 	StrCmp "$9" "\\" Fix
 		StrCmp "$9" "/" Fix

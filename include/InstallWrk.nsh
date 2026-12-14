@@ -1,6 +1,9 @@
-; Variables
+!include "WordFunc.nsh"
+!include "FileFunc.nsh"
+
 Var IST	; installer section text, same as INI section name in SelectMgr.nsh
 Var SRC	; installation source file
+
 Function InitInstall
 	Pop $IST										; sectionindex
 	SectionGetText $IST $IST
@@ -10,7 +13,9 @@ Function InitInstall
 		DetailPrint "Source file is not specified"
 		SetErrors
 FunctionEnd
+
 !addPluginDir ".\external\Inetc"
+
 Function ProcessSource
 	IfFileExists "$SRC" 0 +2
 		Return
@@ -18,7 +23,7 @@ Function ProcessSource
 	Push $1											; download url
 	${ReadINIEntry} "$IST" "url" $1					; ConfigMgr.nsh required
 	IfErrors Errors									; no/blank url property
-		${GetParent} "$SRC" $0						; FileFunc.nsh required
+		${GetParent} "$SRC" $0
 		IfFileExists "$0" +2
 			CreateDirectory "$0"
 		Push /END
@@ -26,7 +31,7 @@ Function ProcessSource
 		Push "$1"
 		${ReadINIEntry} "$IST" "hdr" $0				; ConfigMgr.nsh required
 		IfErrors ProcessDownload
-			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0	; WordFunc.nsh required
+			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0
 			Push "$0"
 			Push /HEADER
 		ProcessDownload:
@@ -42,13 +47,16 @@ Function ProcessSource
 	Pop $1
 	Pop $0
 FunctionEnd
+
 !define ProcessDelRen '!insertmacro ProcessDelRen'
+
 !macro ProcessDelRen _SRC _DST
 	IfFileExists "${_DST}" 0 +2
 		Delete "${_DST}"							; old/corrupted
 	IfFileExists "${_SRC}" 0 +2
 		Rename "${_SRC}" "${_DST}"
 !macroend
+
 Function UpdateSource
 	${ProcessDelRen} "$SRC" "$SRC.bak"
 	IfErrors Errors									; old src file in use
@@ -60,6 +68,7 @@ Function UpdateSource
 	Errors:
 	SetErrors
 FunctionEnd
+
 Function ProcessExtract
 	Push $0											; directory/status
 	${ReadAndExpandINIEntry} "$IST" "unz" $0		; ConfigMgr.nsh required
@@ -75,18 +84,20 @@ Function ProcessExtract
 	Done:
 	Pop $0
 FunctionEnd
+
 Function ProcessRename
 	Push $0											; parent item
 	Push $1											; item to rename
 	${ReadAndExpandINIEntry} "$IST" "ren" $1		; ConfigMgr.nsh required
 	IfErrors Done									; no/blank ren property
 		IfFileExists "$1" 0 Done
-			${GetParent} "$1" $0					; FileFunc.nsh required
+			${GetParent} "$1" $0
 			Rename "$1" "$0\$IST"
 	Done:
 	Pop $1
 	Pop $0
 FunctionEnd
+
 Function ProcessExecute
 	Push $0											; string/status
 	Push $1											; counter
@@ -106,6 +117,7 @@ Function ProcessExecute
 	Pop $1
 	Pop $0
 FunctionEnd
+
 Function ProcessCleanup
 	IfErrors 0 +3
 		SetErrors

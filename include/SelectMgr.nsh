@@ -1,4 +1,6 @@
-; Variables
+!include "WordFunc.nsh"
+!include ".\include\LoopThroughValues.nsh"
+!include ".\external\GetSectionNames.nsh"
 Var SSM	; section selection mode (selectable): exg - existing, msg - missing, skp - skip
 Var MSM	; multiselection mode: allow/disallow multiple items selection
 Var CSI	; current section index: init installer sections and indicate selected sections
@@ -6,15 +8,16 @@ Var ISN	; INI section name: to init installer section
 Var ETF	; flags for sections with existing target
 Var SSL	; selectable sections list, to search selected sections
 Var NIB	; next/install button: disable on start and if all sections are deselected
+
 !define InitSelect '!insertmacro InitSelect'
+
 !macro InitSelect _MSF _MSM
 	StrCpy $SSM ${_MSF}
 	StrCpy $MSM ${_MSM}
 	StrCpy $CSI 0
 	Call InitSelect
 !macroend
-!include ".\include\LoopThroughValues.nsh"	; WordFunc.nsh required
-!include ".\external\GetSectionNames.nsh"
+
 Function InitSelect		; ConfigMgr.nsh($AUT,$DLM,$INI), LoopThroughValues.nsh, GetSectionNames.nsh
 	StrCmp "'$AUT'" "''" NoAut
 		SetAutoClose true
@@ -23,6 +26,7 @@ Function InitSelect		; ConfigMgr.nsh($AUT,$DLM,$INI), LoopThroughValues.nsh, Get
 	NoAut:
 	${GetSectionNames} $INI "ManSelect"
 FunctionEnd
+
 Function AutSelect		; $3 = INI section name
 	StrCpy $ISN "$3"
 	Call AutFlags
@@ -30,8 +34,9 @@ Function AutSelect		; $3 = INI section name
 	StrCmp "$MSM" "true" +3
 		StrCpy $0 $3					; override $0 used by LoopThroughValues to stop loop
 		Return
-	IntOp $CSI $CSI + 1					; increase for next
+	IntOp $CSI $CSI + 1
 FunctionEnd
+
 Function ManSelect		; $9 = INI section name
 	StrCpy $ISN "$9"
 	StrCmp "$ISN" "${INSTNAME}" Done
@@ -39,18 +44,21 @@ Function ManSelect		; $9 = INI section name
 		Call InitSection
 		Call CheckSelectable
 	Done:
-	IntOp $CSI $CSI + 1					; increase for next
+	IntOp $CSI $CSI + 1
 	Push $0
 FunctionEnd
+
 Function InitSection
 	SectionSetText $CSI "$ISN"			; important: IST identical to ISN, make section selectable(aut) and visible(man)
 	StrCmp "$SSM" "skp" 0 +2
 		Return
 	${IfTarget} "$ISN" "CheckExisting"	; ConfigMgr.nsh required
 FunctionEnd
+
 Function CheckExisting
 	SectionSetFlags $CSI $ETF
 FunctionEnd
+
 Function AutFlags
 	StrCmp "$SSM" "skp" 0 +3			; skip target check
 		SectionSetFlags $CSI 1			; selected by default
@@ -63,6 +71,7 @@ Function AutFlags
 		StrCpy "$ETF" 1					; selected if target exists
 		SectionSetFlags $CSI 16			; deselected & read-only by default
 FunctionEnd
+
 Function ManFlags
 	StrCmp "$SSM" "skp" 0 +2			; skip target check
 		Return							; keep deselected & selectable by default
@@ -73,6 +82,7 @@ Function ManFlags
 		StrCpy "$ETF" 0					; deselected & selectable if target exists
 		SectionSetFlags $CSI 16			; deselected & read-only by default
 FunctionEnd
+
 Function CheckSelectable
 	Push $0
 	SectionGetFlags $CSI $0
@@ -80,23 +90,28 @@ Function CheckSelectable
 		Call AppendSelectable
 	Pop $0
 FunctionEnd
+
 Function AppendSelectable
 	StrCmp "'$SSL'" "''" +3
 		StrCpy $SSL "$SSL$DLM$CSI"
 		Return
 	StrCpy $SSL "$CSI"
 FunctionEnd
+
 Page components componentsPre componentsShow
+
 Page instfiles
 Function componentsPre	; ConfigMgr.nsh($AUT) required
 	StrCmp "'$AUT'" "''" +2
 		Abort
 	Pop $0
 FunctionEnd
+
 Function componentsShow
 	GetDlgItem $NIB $HWNDPARENT 1
-	EnableWindow $NIB 0					; disable next/install
+	EnableWindow $NIB 0
 FunctionEnd
+
 Function .onSelChange
 	StrCmp "$MSM" "true" +2
 		SectionSetFlags $CSI 0			; disable multiselection
@@ -106,8 +121,9 @@ Function .onSelChange
 		EnableWindow $NIB 1				; enable next/install
 		Return
 	DisableBtn:
-	EnableWindow $NIB 0					; disable next/install
+	EnableWindow $NIB 0
 FunctionEnd
+
 Function FindSelSec
 	Push $0								; section_flags
 	SectionGetFlags $3 $0

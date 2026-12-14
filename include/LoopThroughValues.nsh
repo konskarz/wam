@@ -1,4 +1,7 @@
+!include "WordFunc.nsh"
+
 !define LoopThroughValues '!insertmacro LoopThroughValues'
+
 !macro LoopThroughValues _VALUES _DELIMITER _FUNCTION
 	Push $0
 	GetFunctionAddress $0 ${_FUNCTION}
@@ -8,6 +11,7 @@
 	Call LoopThroughValues
 	Pop $0
 !macroend
+
 Function LoopThroughValues
 	ClearErrors
 	Exch $0	; _VALUES
