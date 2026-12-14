@@ -1,14 +1,15 @@
-!include "WordFunc.nsh"
-!include "FileFunc.nsh"
-
 Var IST	; installer section text, same as INI section name in SelectMgr.nsh
 Var SRC	; installation source file
+
+!include "WordFunc.nsh"
+!include "FileFunc.nsh"
+!include ".\include\ConfigMgr.nsh"
 
 Function InitInstall
 	Pop $IST										; sectionindex
 	SectionGetText $IST $IST
 	DetailPrint "Section: $IST"
-	${ReadAndExpandINIEntry} "$IST" "src" $SRC		; ConfigMgr.nsh required
+	${ReadAndExpandINIEntry} "$IST" "src" $SRC
 	IfErrors 0 +3									; no/blank src property
 		DetailPrint "Source file is not specified"
 		SetErrors
@@ -21,7 +22,7 @@ Function ProcessSource
 		Return
 	Push $0											; directory/header/status
 	Push $1											; download url
-	${ReadINIEntry} "$IST" "url" $1					; ConfigMgr.nsh required
+	${ReadINIEntry} "$IST" "url" $1
 	IfErrors Errors									; no/blank url property
 		${GetParent} "$SRC" $0
 		IfFileExists "$0" +2
@@ -29,7 +30,7 @@ Function ProcessSource
 		Push /END
 		Push "$SRC"
 		Push "$1"
-		${ReadINIEntry} "$IST" "hdr" $0				; ConfigMgr.nsh required
+		${ReadINIEntry} "$IST" "hdr" $0
 		IfErrors ProcessDownload
 			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0
 			Push "$0"
@@ -71,7 +72,7 @@ FunctionEnd
 
 Function ProcessExtract
 	Push $0											; directory/status
-	${ReadAndExpandINIEntry} "$IST" "unz" $0		; ConfigMgr.nsh required
+	${ReadAndExpandINIEntry} "$IST" "unz" $0
 	IfErrors Done									; no/blank unz property
 		InitPluginsDir
 		IfFileExists "$PLUGINSDIR\7za.exe" +2
@@ -88,7 +89,7 @@ FunctionEnd
 Function ProcessRename
 	Push $0											; parent item
 	Push $1											; item to rename
-	${ReadAndExpandINIEntry} "$IST" "ren" $1		; ConfigMgr.nsh required
+	${ReadAndExpandINIEntry} "$IST" "ren" $1
 	IfErrors Done									; no/blank ren property
 		IfFileExists "$1" 0 Done
 			${GetParent} "$1" $0
@@ -103,7 +104,7 @@ Function ProcessExecute
 	Push $1											; counter
 	StrCpy $1 1
 	Loop:
-		${ReadAndExpandINIEntry} "$IST" "ex$1" $0	; ConfigMgr.nsh required
+		${ReadAndExpandINIEntry} "$IST" "ex$1" $0
 		IfErrors Done								; no/blank ex# property
 			DetailPrint "Execute $1: $0"
 			nsExec::ExecToLog '$0'

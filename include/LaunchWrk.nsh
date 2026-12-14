@@ -1,8 +1,3 @@
-!include "WordFunc.nsh"
-!include "FileFunc.nsh"
-!include ".\include\LoopThroughValues.nsh"
-!include ".\include\BackupAndRestore.nsh"
-
 Var IST	; installer section text, same as INI section name in SelectMgr.nsh
 Var TRG	; main program executable to launch
 Var ARG	; command line arguments for main program executable
@@ -18,29 +13,35 @@ Var PFC	; path fix configuration file in $TMP with search and replace values sep
 Var PRE	; command to execute after applying $PSD, $PFC, $PSR
 Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL, spm: semi-portable mode
 
+!include "WordFunc.nsh"
+!include "FileFunc.nsh"
+!include ".\include\ConfigMgr.nsh"
+!include ".\include\LoopThroughValues.nsh"
+!include ".\include\BackupAndRestore.nsh"
+
 Function InitLaunch
 	Pop $IST									; _sectionindex
 	SectionGetText $IST $IST
 	DetailPrint "Section: $IST"
-	${ReadAndExpandIniEntry} "$IST" "trg" $TRG	; ConfigMgr.nsh required
+	${ReadAndExpandIniEntry} "$IST" "trg" $TRG
 	IfErrors 0 +4
 		DetailPrint "Main executable is not specified"
 		SetErrors
 		Return
 	Push $0										; arg/ins
-	${ReadOption} "/arg=" $ARG					; ConfigMgr.nsh required
-	${ReadAndExpandIniEntry} "$IST" "arg" $0	; ConfigMgr.nsh required
+	${ReadOption} "/arg=" $ARG
+	${ReadAndExpandIniEntry} "$IST" "arg" $0
 	IfErrors +2
 		StrCpy $ARG '$0 $ARG'
-	${ReadAndExpandIniEntry} "$IST" "ins" $0	; ConfigMgr.nsh required
+	${ReadAndExpandIniEntry} "$IST" "ins" $0
 	IfErrors +3
 		IfFileExists "$TRG" +2
 			ExecWait $0
-	${ReadAndExpandIniEntry} "$IST" "pth" $PTH	; ConfigMgr.nsh required
+	${ReadAndExpandIniEntry} "$IST" "pth" $PTH
 	IfErrors +3
 		StrCmp "'$PTH'" "''" +2
 			Call SetPath
-	${ReadAndExpandIniEntry} "$IST" "env" $ENV	; ConfigMgr.nsh required
+	${ReadAndExpandIniEntry} "$IST" "env" $ENV
 	IfErrors Done
 		StrCmp "'$ENV'" "''" Done
 			${LoopThroughValues} "$ENV" "$DLM" "SetEnv"		; _values _delimiter _function
@@ -61,7 +62,7 @@ Function SetPath
 	Pop $0
 FunctionEnd
 
-Function SetEnv			; $3 = statement
+Function SetEnv							; $3 = statement
 	Push $0								; buffer
 	Push $1								; name
 	Push $2								; value
@@ -94,7 +95,7 @@ Function IsRunning
 	Pop $R0
 FunctionEnd
 
-Function IsSimple		; ConfigMgr.nsh required
+Function IsSimple
 	${ReadAndExpandIniEntry} "$IST" "lfl" $LFL
 	${ReadAndExpandIniEntry} "$IST" "ldl" $LDL
 	${ReadIniEntry} "$IST" "lrl" $LRL
@@ -132,10 +133,10 @@ Function ExecuteAndContinue
 FunctionEnd
 
 Function ProcessSetup
-	${ReadAndExpandIniEntry} "$IST" "tmp" $TMP	; ConfigMgr.nsh required
+	${ReadAndExpandIniEntry} "$IST" "tmp" $TMP
 	IfErrors 0 +2
 		StrCpy $TMP "$TEMP\$IST"
-	IfFileExists "$TMP" +2						; semi-portable mode
+	IfFileExists "$TMP" +2			; semi-portable mode
 		Call CopySettings
 	Call FixSettings
 	Call ImportSettings
@@ -153,14 +154,14 @@ Function CopySettings
 	${Locate} "$TMP" "/L=F" "FixFileAttr"
 FunctionEnd
 
-Function FixFileAttr	; $R9 = file
+Function FixFileAttr				; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
 
 !include ".\include\PathFix.nsh"
 
-Function FixSettings	; PathFix.nsh, ConfigMgr.nsh required
+Function FixSettings
 	StrCmp "'$PFC'" "''" +2
 		IfFileExists "$TMP\$PFC" +2
 			Return
@@ -192,7 +193,7 @@ Function ExecuteAndWait
 	StrCpy $TRG '"$TRG"'
 	StrCmp "'$ARG'" "''" +2
 		StrCpy $TRG '$TRG $ARG'
-	SetOutPath "$TMP"				; Some programs attempt to write in it
+	SetOutPath "$TMP"	; Some programs attempt to write in it
 	ExecWait $TRG
 	SetOutPath "$PROFILE"
 FunctionEnd

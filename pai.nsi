@@ -1,35 +1,23 @@
-!define INSTNAME "pai"			; used in Name, OutFile, VIAddVersionKey
+!define INSTNAME "pai"								; used in Name, OutFile, VIAddVersionKey
 !define INSTDESC "Portable Applications Installer"	; used in Caption, VIAddVersionKey
 
-/*
-Requirements: ${INSTNAME}, ${INSTDESC}, ${INSTVERS}, ${DINIPATH}
-Elements: Installer attributes, main variables and functions to read ini and cmd
-*/
-!include ".\include\ConfigMgr.nsh"
+Var UPD	; update mode
 
-/*
-SelectMgr.nsh is required to compile this script
-Requirements: ConfigMgr.nsh
-Elements: variables and functions to init and manage installer sections and pages
-*/
+; Shared installer configuration and application initialization.
+!include ".\include\InitMgr.nsh"
+; Variables and functions to initialize and manage installer sections and pages.
 !include ".\include\SelectMgr.nsh"
-
-/*
-Requirements: ConfigMgr.nsh
-Elements: functions and macro to process installation
-*/
+; Functions and a macro for installation and update processing.
 !include ".\include\InstallWrk.nsh"
 
-Var UPD	; update installation type
-
 Function .onInit
-	Call InitConfig					; find/create ini, define main variables, ConfigMgr.nsh required
-	${IsOption} "/U" $UPD			; ConfigMgr.nsh required
+	Call InitConfig
+	${IsOption} "/U" $UPD
 	StrCmp "$UPD" "true" Update
-		${InitSelect} "msg" "true"	; make selectable only sections with missing target, enable multiselect, SelectMgr.nsh required
+		${InitSelect} "msg" "true"	; make only sections with missing targets selectable; enable multiselect
 		Return
 	Update:
-	${InitSelect} "exg" "true"		; make selectable only sections with existing target, enable multiselect, SelectMgr.nsh required
+	${InitSelect} "exg" "true"		; make only sections with existing targets selectable; enable multiselect
 FunctionEnd
 
 Function Install
@@ -61,16 +49,18 @@ Function ProcessUpdate
 		Call UpdateTarget
 FunctionEnd
 
+!include ".\include\ConfigMgr.nsh"
+
 Function UpdateTarget
-	Push $0										; directory or file to update
-	${ReadAndExpandINIEntry} "$IST" "upd" $0	; ConfigMgr.nsh, InstallWrk.nsh($IST) required
+	Push $0							; directory or file to update
+	${ReadAndExpandINIEntry} "$IST" "upd" $0
 	IfErrors 0 +3
 		Pop $0
 		Return
 	IfFileExists "$0" 0 BakDone
 		IfFileExists "$0.bak\*.*" 0 +2
 			RMDir /r "$0.bak"
-		${ProcessDelRen} "$0" "$0.bak"			; del file (directory is already removed), ren directory/file, InstallWrk.nsh required
+		${ProcessDelRen} "$0" "$0.bak"
 	BakDone:
 	ClearErrors
 	Exch $0
@@ -88,7 +78,7 @@ Function UpdateTarget
 	IfFileExists "$0.bak" 0 ResDone
 		IfFileExists "$0\*.*" 0 +2
 			RMDir /r "$0"
-		${ProcessDelRen} "$0.bak" "$0"			; del file (directory is already removed), ren directory/file, InstallWrk.nsh required
+		${ProcessDelRen} "$0.bak" "$0"
 	ResDone:
 	SetErrors
 	Pop $0
