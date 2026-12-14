@@ -1,5 +1,6 @@
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
+!include ".\include\LoopThroughValues.nsh"
 !include ".\include\BackupAndRestore.nsh"
 
 Var IST	; installer section text, same as INI section name in SelectMgr.nsh
@@ -17,7 +18,7 @@ Var PFC	; path fix configuration file in $TMP with search and replace values sep
 Var PRE	; command to execute after applying $PSD, $PFC, $PSR
 Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL, spm: semi-portable mode
 
-Function InitLaunch		; LoopThroughValues.nsh
+Function InitLaunch
 	Pop $IST									; _sectionindex
 	SectionGetText $IST $IST
 	DetailPrint "Section: $IST"
@@ -175,7 +176,7 @@ Function ImportSettings
 	Call ExecuteToLog
 FunctionEnd
 
-Function ProcessBackup	; LoopThroughValues.nsh, BackupAndRestore.nsh required
+Function ProcessBackup
 	StrCmp "'$LRL'" "''" NoLrl
 		${LoopThroughValues} "$LRL" "$DLM" "BackupReg"		; _values _delimiter _function
 	NoLrl:
@@ -204,7 +205,7 @@ Function ProcessRemove
 		RMDir /r "$TMP\"
 FunctionEnd
 
-Function ProcessRestore	; LoopThroughValues.nsh, BackupAndRestore.nsh required
+Function ProcessRestore
 	StrCmp "'$LDL'" "''" NoLdl
 		${LoopThroughValues} "$LDL" "$DLM" "RestoreDir"		; _values _delimiter _function
 	NoLdl:

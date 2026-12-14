@@ -1,3 +1,6 @@
+!ifndef LOOPTHROUGHVALUES_INCLUDED
+!define LOOPTHROUGHVALUES_INCLUDED
+
 !include "WordFunc.nsh"
 
 !define LoopThroughValues '!insertmacro LoopThroughValues'
@@ -35,3 +38,5 @@ Function LoopThroughValues
 	Pop $1
 	Pop $0
 FunctionEnd
+
+!endif

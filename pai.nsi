@@ -1,31 +1,5 @@
 !define INSTNAME "pai"			; used in Name, OutFile, VIAddVersionKey
 !define INSTDESC "Portable Applications Installer"	; used in Caption, VIAddVersionKey
-!define INSTVERS "3.0.0.0"		; used VIProductVersion, VIAddVersionKey, First two digits are version numbers, last digit is packet revision
-!define DINIPATH "resources"	; default ini path
-
-OutFile "dist\${INSTNAME}.exe"
-
-Caption "${INSTDESC}"			; default "Name Setup", where Name is specified with the Name instruction
-SubCaption 0 " "				; default ": License Agreement"
-SubCaption 1 " "				; default ": Installation Options"
-SubCaption 2 " "				; default ": Installation Directory"
-SubCaption 3 " "				; default ": Installing Files"
-SubCaption 4 " "				; default ": Completed"
-
-WindowIcon off					; on|off
-ComponentText "$INSTDIR" "" "Applications:"	; [text [subtext] [subtext2]], if specified add components page without command
-SpaceTexts none					; [req text [avail text]]
-BrandingText " "				; /TRIM(LEFT|RIGHT|CENTER) text
-ShowInstDetails show			; hide|show|nevershow
-RequestExecutionLevel user		; none|user|highest|admin, none and admin have virtually the same effect, highest: highest execution level available for the current user
-
-/* 
-InstSections.nsh is required to compile this script
-Elements: 1000 hidden sections unselected by default
-Action: call Install function with section index on the stack
-Requirements: Function Install
-*/
-!include ".\include\InstSections.nsh"
 
 /*
 Requirements: ${INSTNAME}, ${INSTDESC}, ${INSTVERS}, ${DINIPATH}
@@ -34,15 +8,13 @@ Elements: Installer attributes, main variables and functions to read ini and cmd
 !include ".\include\ConfigMgr.nsh"
 
 /*
-Includes: GetSectionNames.nsh, LoopThroughValues.nsh
-Requirements: ConfigMgr.nsh, InstSections.nsh
+SelectMgr.nsh is required to compile this script
+Requirements: ConfigMgr.nsh
 Elements: variables and functions to init and manage installer sections and pages
 */
 !include ".\include\SelectMgr.nsh"
 
 /*
-Plugins: external\Inetc
-Tools: external\7za
 Requirements: ConfigMgr.nsh
 Elements: functions and macro to process installation
 */

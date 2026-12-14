@@ -1,6 +1,12 @@
-!include "WordFunc.nsh"
+/* 
+Elements: 1000 hidden sections unselected by default
+Action: call Install function with section index on the stack
+Requirements: Function Install
+*/
+!include ".\include\InstSections.nsh"
 !include ".\include\LoopThroughValues.nsh"
 !include ".\external\GetSectionNames.nsh"
+
 Var SSM	; section selection mode (selectable): exg - existing, msg - missing, skp - skip
 Var MSM	; multiselection mode: allow/disallow multiple items selection
 Var CSI	; current section index: init installer sections and indicate selected sections
@@ -18,7 +24,7 @@ Var NIB	; next/install button: disable on start and if all sections are deselect
 	Call InitSelect
 !macroend
 
-Function InitSelect		; ConfigMgr.nsh($AUT,$DLM,$INI), LoopThroughValues.nsh, GetSectionNames.nsh
+Function InitSelect		; ConfigMgr.nsh($AUT,$DLM,$INI)
 	StrCmp "'$AUT'" "''" NoAut
 		SetAutoClose true
 		${LoopThroughValues} "$AUT" "$DLM" "AutSelect"
@@ -116,7 +122,7 @@ Function .onSelChange
 	StrCmp "$MSM" "true" +2
 		SectionSetFlags $CSI 0			; disable multiselection
 	StrCpy $CSI -1
-	${LoopThroughValues} "$SSL" "$DLM" "FindSelSec"	; LoopThroughValues.nsh, ConfigMgr.nsh($DLM) required
+	${LoopThroughValues} "$SSL" "$DLM" "FindSelSec"	; ConfigMgr.nsh($DLM) required
 	StrCmp $CSI -1 DisableBtn
 		EnableWindow $NIB 1				; enable next/install
 		Return

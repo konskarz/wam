@@ -1,17 +1,32 @@
-!define DID "$LOCALAPPDATA\konskarz.wam" ; default installation directory
-!define DDD "$DOCUMENTS\Downloads"	; default downloads directory
+!define INSTVERS "3.0.0.0"					; First two digits are version numbers, last digit is packet revision
+!define DINIPATH "resources"				; default ini path
+!define DID "$LOCALAPPDATA\konskarz.wam"	; default installation directory
+!define DDD "$DOCUMENTS\Downloads"			; default downloads directory
 
 Name "${INSTNAME}"
-InstallDir "${DID}"
-
+OutFile "dist\${INSTNAME}.exe"
 SetCompressor /SOLID /FINAL lzma
 SetOverwrite ifnewer
+RequestExecutionLevel user
+InstallDir "${DID}"
 
 VIProductVersion "${INSTVERS}"
 VIAddVersionKey "ProductName" "${INSTNAME}"
 VIAddVersionKey "LegalCopyright" "Konstantin Karzanov"
 VIAddVersionKey "FileDescription" "${INSTDESC}"
 VIAddVersionKey "FileVersion" "${INSTVERS}"
+
+Caption "${INSTDESC}"						; default "Name Setup", where Name is specified with the Name instruction
+SubCaption 0 " "							; default ": License Agreement"
+SubCaption 1 " "							; default ": Installation Options"
+SubCaption 2 " "							; default ": Installation Directory"
+SubCaption 3 " "							; default ": Installing Files"
+SubCaption 4 " "							; default ": Completed"
+WindowIcon off								; on|off
+ComponentText "$INSTDIR" "" "Applications:"	; [text [subtext] [subtext2]], if specified add components page without command
+SpaceTexts none								; [req text [avail text]]
+BrandingText " "							; /TRIM(LEFT|RIGHT|CENTER) text
+ShowInstDetails show						; hide|show|nevershow
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
