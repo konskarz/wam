@@ -38,7 +38,7 @@ Function ProcessSource
 		ProcessDownload:
 		Push /NOCOOKIES
 		DetailPrint "Download: $1 to $SRC"
-		inetc::get									; external\Inetc required
+		inetc::get
 		Pop $0
 		StrCmp $0 "OK" Done
 			DetailPrint "Status: $0"

@@ -18,7 +18,9 @@ Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL
 !include ".\include\ConfigMgr.nsh"
 !include ".\include\LoopThroughValues.nsh"
 !include ".\include\BackupAndRestore.nsh"
+!include ".\include\PathFix.nsh"
 
+; Uses global variable initialized by InitMgr.nsh: $DLM.
 Function InitLaunch
 	Pop $IST									; _sectionindex
 	SectionGetText $IST $IST
@@ -158,8 +160,6 @@ Function FixFileAttr				; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
-
-!include ".\include\PathFix.nsh"
 
 Function FixSettings
 	StrCmp "'$PFC'" "''" +2

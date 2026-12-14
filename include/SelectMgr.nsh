@@ -25,6 +25,7 @@ Requirements: Function Install
 	Call InitSelect
 !macroend
 
+; Uses global variables initialized by InitMgr.nsh: $AUT, $DLM, $INI.
 Function InitSelect
 	StrCmp "'$AUT'" "''" NoAut
 		SetAutoClose true
@@ -108,7 +109,7 @@ FunctionEnd
 Page components componentsPre componentsShow
 
 Page instfiles
-Function componentsPre	; ConfigMgr.nsh($AUT) required
+Function componentsPre
 	StrCmp "'$AUT'" "''" +2
 		Abort
 	Pop $0

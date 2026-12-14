@@ -5,6 +5,8 @@ Var UPD	; update mode
 
 ; Shared installer configuration and application initialization.
 !include ".\include\InitMgr.nsh"
+; Configuration management functions and macros.
+!include ".\include\ConfigMgr.nsh"
 ; Variables and functions to initialize and manage installer sections and pages.
 !include ".\include\SelectMgr.nsh"
 ; Functions and a macro for installation and update processing.
@@ -48,8 +50,6 @@ Function ProcessUpdate
 	IfErrors +2
 		Call UpdateTarget
 FunctionEnd
-
-!include ".\include\ConfigMgr.nsh"
 
 Function UpdateTarget
 	Push $0							; directory or file to update

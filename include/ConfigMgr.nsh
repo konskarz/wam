@@ -4,6 +4,7 @@
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 
+; Uses global variables initialized by InitMgr.nsh: $EDR, $DLS, $CMD, $INI, $IND.
 !define ExpandEnvStrPlus '!insertmacro ExpandEnvStrPlus'
 
 !macro ExpandEnvStrPlus _STRING _RESULT
