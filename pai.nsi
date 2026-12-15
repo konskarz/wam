@@ -12,10 +12,10 @@ Function .onInit
 	Call InitConfig
 	${IsOption} "/U" $UPD
 	StrCmp "$UPD" "true" Update
-		${InitSelect} "msg" "true"	; sections with missing targets selectable; multiselect
+		${InitSelect} ${SELECTMGR_MISSING_TARGETS} ${SELECTMGR_MULTIPLE_SELECTION}
 		Return
 	Update:
-	${InitSelect} "exg" "true"		; sections with existing targets selectable; multiselect
+	${InitSelect} ${SELECTMGR_EXISTING_TARGETS} ${SELECTMGR_MULTIPLE_SELECTION}
 FunctionEnd
 
 Function Install

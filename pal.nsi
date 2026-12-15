@@ -7,7 +7,7 @@
 
 Function .onInit
 	Call InitConfig
-	${InitSelect} "skp" "false"	; skip target check, disable multiselect
+	${InitSelect} ${SELECTMGR_SKIP_TARGET_CHECK} ${SELECTMGR_SINGLE_SELECTION}
 FunctionEnd
 
 Function Install
