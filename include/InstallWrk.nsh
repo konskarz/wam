@@ -128,3 +128,43 @@ Function ProcessCleanup
 	IfFileExists "$SRC.bak" 0 +2
 		Delete "$SRC.bak"
 FunctionEnd
+
+Function ProcessTarget
+	Call ProcessExtract
+	Call ProcessRename
+	Call ProcessExecute
+	Call ProcessCleanup
+FunctionEnd
+
+Function UpdateTarget
+	Push $0							; directory or file to update
+	${ReadAndExpandINIEntry} "$IST" "upd" $0
+	IfErrors 0 +3
+		Pop $0
+		Return
+	IfFileExists "$0" 0 BakDone
+		IfFileExists "$0.bak\*.*" 0 +2
+			RMDir /r "$0.bak"
+		${ProcessDelRen} "$0" "$0.bak"
+	BakDone:
+	ClearErrors
+	Exch $0
+	Call ProcessTarget
+	Exch $0
+	IfErrors Errors
+		IfFileExists "$0.bak\*.*" 0 +2
+			RMDir /r "$0.bak"
+		IfFileExists "$0.bak" 0 +2
+			Delete "$0.bak"
+		Pop $0
+		Return
+	Errors:
+	DetailPrint "Restore: $0"
+	IfFileExists "$0.bak" 0 ResDone
+		IfFileExists "$0\*.*" 0 +2
+			RMDir /r "$0"
+		${ProcessDelRen} "$0.bak" "$0"
+	ResDone:
+	SetErrors
+	Pop $0
+FunctionEnd

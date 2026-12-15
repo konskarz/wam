@@ -1,11 +1,8 @@
-!define INSTNAME "pal"								; used in Name, OutFile, VIAddVersionKey
-!define INSTDESC "Portable Applications Launcher"	; used in Caption, VIAddVersionKey
+!define INSTNAME "pal"
+!define INSTDESC "Portable Applications Launcher"
 
-; Shared installer configuration and application initialization.
 !include ".\include\InitMgr.nsh"
-; Variables and functions to initialize and manage installer sections and pages.
 !include ".\include\SelectMgr.nsh"
-; Functions and macro to launch the program.
 !include ".\include\LaunchWrk.nsh"
 
 Function .onInit
