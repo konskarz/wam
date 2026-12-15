@@ -1,20 +1,20 @@
-Var SSM	; section selection mode (selectable): missing, existing, skip
-Var MSM	; multiselection mode: allow/disallow multiple items selection
-Var CSI	; current section index: init installer sections and indicate selected sections
-Var ISN	; INI section name: to init installer section
-Var ETF	; flags for sections with existing target
-Var SSL	; selectable sections list, to search selected sections
-Var NIB	; next/install button: disable on start and if all sections are deselected
+; Uses global variables initialized by InitMgr.nsh: $AUT, $DLM, $INI.
 
-/* 
-Elements: 1000 hidden sections unselected by default
-Action: call Install function with section index on the stack
-Requirements: Function Install
-*/
+Var SectionSelectionMode
+Var MultiSelectionMode
+Var CurrentSectionIndex
+Var IniSectionName
+Var ExistingTargetSectionFlags
+Var SelectableSectionIndices
+Var NextInstallButton
+
+; 1000 hidden sections become runtime components, each passing its index to Install.
 !include ".\include\InstSections.nsh"
+
 !include ".\include\ConfigMgr.nsh"
 !include ".\include\LoopThroughValues.nsh"
 !include ".\external\GetSectionNames.nsh"
+!include "Sections.nsh"
 
 !define SELECTMGR_MISSING_TARGETS "missing"
 !define SELECTMGR_EXISTING_TARGETS "existing"
@@ -24,128 +24,138 @@ Requirements: Function Install
 
 !define InitSelect '!insertmacro InitSelect'
 
-!macro InitSelect _MSF _MSM
-	StrCpy $SSM ${_MSF}
-	StrCpy $MSM ${_MSM}
-	StrCpy $CSI 0
+!macro InitSelect _SectionSelectionMode _MultiSelectionMode
+	StrCpy $SectionSelectionMode ${_SectionSelectionMode}
+	StrCpy $MultiSelectionMode ${_MultiSelectionMode}
+	StrCpy $CurrentSectionIndex 0
 	Call InitSelect
 !macroend
 
-; Uses global variables initialized by InitMgr.nsh: $AUT, $DLM, $INI.
 Function InitSelect
-	StrCmp "'$AUT'" "''" NoAut
+	StrCmp "$AUT" "" ManualSelection
 		SetAutoClose true
-		${LoopThroughValues} "$AUT" "$DLM" "AutSelect"
+		${LoopThroughValues} "$AUT" "$DLM" "AutoSelect"
 		Return
-	NoAut:
-	${GetSectionNames} $INI "ManSelect"
+	ManualSelection:
+	${GetSectionNames} $INI "ManualSelect"
 FunctionEnd
 
-Function AutSelect						; $3 = INI section name
-	StrCpy $ISN "$3"
-	Call AutFlags
+Function AutoSelect						; $3 = INI section name
+	StrCpy $IniSectionName "$3"
+	Call AutoFlags
 	Call InitSection
-	StrCmp "$MSM" "${SELECTMGR_MULTIPLE_SELECTION}" +3
+	StrCmp "$MultiSelectionMode" "${SELECTMGR_MULTIPLE_SELECTION}" MultipleSelection
 		StrCpy $0 $3					; override $0 used by LoopThroughValues to stop loop
 		Return
-	IntOp $CSI $CSI + 1
+	MultipleSelection:
+	IntOp $CurrentSectionIndex $CurrentSectionIndex + 1
 FunctionEnd
 
-Function ManSelect						; $9 = INI section name
-	StrCpy $ISN "$9"
-	StrCmp "$ISN" "${INSTNAME}" Done
-		Call ManFlags
+Function ManualSelect					; $9 = INI section name
+	StrCpy $IniSectionName "$9"
+	StrCmp "$IniSectionName" "${INSTNAME}" Done
+		Call ManualFlags
 		Call InitSection
 		Call CheckSelectable
 	Done:
-	IntOp $CSI $CSI + 1
+	IntOp $CurrentSectionIndex $CurrentSectionIndex + 1
 	Push $0
 FunctionEnd
 
 Function InitSection
-	SectionSetText $CSI "$ISN"			; important: IST identical to ISN, make section selectable(aut) and visible(man)
-	StrCmp "$SSM" "${SELECTMGR_SKIP_TARGET_CHECK}" 0 +2
+	; Section text must match INI section name for automatic and manual selection.
+	SectionSetText $CurrentSectionIndex "$IniSectionName"
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_SKIP_TARGET_CHECK}" 0 +2
 		Return
-	${IfTarget} "$ISN" "CheckExisting"
+	${IfTarget} "$IniSectionName" "CheckExisting"
 FunctionEnd
 
 Function CheckExisting
-	SectionSetFlags $CSI $ETF
+	SectionSetFlags $CurrentSectionIndex $ExistingTargetSectionFlags
 FunctionEnd
 
-Function AutFlags
-	StrCmp "$SSM" "${SELECTMGR_SKIP_TARGET_CHECK}" 0 +3
-		SectionSetFlags $CSI 1			; selected by default
+Function AutoFlags
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_SKIP_TARGET_CHECK}" 0 NoSkipTarget
+		SectionSetFlags $CurrentSectionIndex ${SF_SELECTED}
 		Return
-	StrCmp "$SSM" "${SELECTMGR_MISSING_TARGETS}" 0 +4
-		StrCpy "$ETF" 16				; deselected & read-only if target exists
-		SectionSetFlags $CSI 1			; selected by default
+	NoSkipTarget:
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_MISSING_TARGETS}" 0 NoMissingTargets
+		StrCpy "$ExistingTargetSectionFlags" ${SF_RO}
+		SectionSetFlags $CurrentSectionIndex ${SF_SELECTED}
 		Return
-	StrCmp "$SSM" "${SELECTMGR_EXISTING_TARGETS}" 0 +3
-		StrCpy "$ETF" 1					; selected if target exists
-		SectionSetFlags $CSI 16			; deselected & read-only by default
+	NoMissingTargets:
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_EXISTING_TARGETS}" 0 Done
+		StrCpy "$ExistingTargetSectionFlags" ${SF_SELECTED}
+		SectionSetFlags $CurrentSectionIndex ${SF_RO}
+	Done:
 FunctionEnd
 
-Function ManFlags
-	StrCmp "$SSM" "${SELECTMGR_SKIP_TARGET_CHECK}" 0 +2
-		Return							; keep deselected & selectable by default
-	StrCmp "$SSM" "${SELECTMGR_MISSING_TARGETS}" 0 +3
-		StrCpy "$ETF" 16				; deselected & read-only if target exists
-		Return							; keep deselected & selectable by default
-	StrCmp "$SSM" "${SELECTMGR_EXISTING_TARGETS}" 0 +3
-		StrCpy "$ETF" 0					; deselected & selectable if target exists
-		SectionSetFlags $CSI 16			; deselected & read-only by default
+Function ManualFlags
+	; Sections are initially deselected and selectable.
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_SKIP_TARGET_CHECK}" 0 NoSkipTarget
+		Return
+	NoSkipTarget:
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_MISSING_TARGETS}" 0 NoMissingTargets
+		StrCpy "$ExistingTargetSectionFlags" ${SF_RO}
+		Return
+	NoMissingTargets:
+	StrCmp "$SectionSelectionMode" "${SELECTMGR_EXISTING_TARGETS}" 0 Done
+		StrCpy "$ExistingTargetSectionFlags" 0
+		SectionSetFlags $CurrentSectionIndex ${SF_RO}
+	Done:
 FunctionEnd
 
 Function CheckSelectable
 	Push $0
-	SectionGetFlags $CSI $0
-	StrCmp $0 16 +2						; skip deselected and read-only
+	SectionGetFlags $CurrentSectionIndex $0
+	IntOp $0 $0 & ${SF_RO}
+	StrCmp $0 ${SF_RO} +2
 		Call AppendSelectable
 	Pop $0
 FunctionEnd
 
 Function AppendSelectable
-	StrCmp "'$SSL'" "''" +3
-		StrCpy $SSL "$SSL$DLM$CSI"
+	StrCmp "$SelectableSectionIndices" "" Empty
+		StrCpy $SelectableSectionIndices "$SelectableSectionIndices$DLM$CurrentSectionIndex"
 		Return
-	StrCpy $SSL "$CSI"
+	Empty:
+	StrCpy $SelectableSectionIndices "$CurrentSectionIndex"
 FunctionEnd
 
 Page components componentsPre componentsShow
 
 Page instfiles
 Function componentsPre
-	StrCmp "'$AUT'" "''" +2
+	StrCmp "$AUT" "" +2
 		Abort
 	Pop $0
 FunctionEnd
 
 Function componentsShow
-	GetDlgItem $NIB $HWNDPARENT 1
-	EnableWindow $NIB 0
+	GetDlgItem $NextInstallButton $HWNDPARENT 1
+	EnableWindow $NextInstallButton 0
 FunctionEnd
 
 Function .onSelChange
-	StrCmp "$MSM" "${SELECTMGR_MULTIPLE_SELECTION}" +2
-		SectionSetFlags $CSI 0			; disable multiselection
-	StrCpy $CSI -1
-	${LoopThroughValues} "$SSL" "$DLM" "FindSelSec"
-	StrCmp $CSI -1 DisableBtn
-		EnableWindow $NIB 1				; enable next/install
+	StrCmp "$MultiSelectionMode" "${SELECTMGR_MULTIPLE_SELECTION}" +2
+		SectionSetFlags $CurrentSectionIndex 0
+	StrCpy $CurrentSectionIndex -1
+	${LoopThroughValues} "$SelectableSectionIndices" "$DLM" "FindSelectedSection"
+	StrCmp $CurrentSectionIndex -1 NoSelection
+		EnableWindow $NextInstallButton 1
 		Return
-	DisableBtn:
-	EnableWindow $NIB 0
+	NoSelection:
+	EnableWindow $NextInstallButton 0
 FunctionEnd
 
-Function FindSelSec
+Function FindSelectedSection
 	Push $0								; section_flags
 	SectionGetFlags $3 $0
-	StrCmp $0 1 FoundSelSec
+	StrCmp $0 ${SF_SELECTED} Found
 		Pop $0							; restore $0 used by LoopThroughValues
 		Return
-	FoundSelSec:
-	StrCpy $CSI "$3"					; save first found selected section index
+	Found:
+	StrCpy $CurrentSectionIndex "$3"
 	Pop $0								; restore $0 used by LoopThroughValues
 	StrCpy $0 "$3"						; override it to stop loop
 FunctionEnd
