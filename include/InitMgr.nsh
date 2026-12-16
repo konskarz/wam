@@ -17,7 +17,7 @@ SubCaption 1 " "
 SubCaption 2 " "
 SubCaption 3 " "
 SubCaption 4 " "
-ComponentText "$INSTDIR" "" "Applications:" ; implicit components page
+ComponentText "$INSTDIR" "" "Applications:"
 ShowInstDetails show
 
 Var CMD	; command line parameters
@@ -32,8 +32,6 @@ Var AUT	; sections to process automatically
 !include "FileFunc.nsh"
 !include "WinCore.nsh"
 !include ".\include\ConfigMgr.nsh"
-
-!define LocateDrive '!insertmacro LocateDrive'
 
 Function InitConfig
 	${GetParameters} $CMD
