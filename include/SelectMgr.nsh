@@ -137,8 +137,26 @@ Function componentsShow
 FunctionEnd
 
 Function .onSelChange
-	StrCmp "$MultiSelectionMode" "${SELECTMGR_MULTIPLE_SELECTION}" +2
-		SectionSetFlags $CurrentSectionIndex 0
+	StrCmp "$MultiSelectionMode" "${SELECTMGR_MULTIPLE_SELECTION}" MultipleSelection
+		Call SingleSelectionChanged
+		Return
+	MultipleSelection:
+	Call MultipleSelectionChanged
+FunctionEnd
+
+Function SingleSelectionChanged
+	StrCmp $0 $CurrentSectionIndex NoSelection
+		StrCmp $CurrentSectionIndex -1 +2
+			SectionSetFlags $CurrentSectionIndex 0
+		StrCpy $CurrentSectionIndex $0
+		EnableWindow $NextInstallButton 1
+		Return
+	NoSelection:
+	StrCpy $CurrentSectionIndex -1
+	EnableWindow $NextInstallButton 0
+FunctionEnd
+
+Function MultipleSelectionChanged
 	StrCpy $CurrentSectionIndex -1
 	${LoopThroughValues} "$SelectableSectionIndices" "$DLM" "FindSelectedSection"
 	StrCmp $CurrentSectionIndex -1 NoSelection
