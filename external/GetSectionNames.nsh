@@ -2,7 +2,7 @@
 Author: nechai
 URL: https://nsis.sourceforge.io/Get_all_section_names_of_INI_file
 Title: Get all section names of INI file
-Modification: Increased buffer size to 262144 TCHAR
+Modification: Increased buffer size to 1048576 TCHAR
 
 The Function Description
 
@@ -49,10 +49,10 @@ Function GetSectionNames
 	Push $8
 	Push $9
  
-	System::Call *(&t262144)i.r2
+	System::Call *(&t1048576)i.r2
         StrCpy $3 $2
  
-        System::Call "kernel32::GetPrivateProfileSectionNames(i, i, t)i (r3, 262144, r0).r4"
+        System::Call "kernel32::GetPrivateProfileSectionNames(i, i, t)i (r3, 1048576, r0).r4"
  
 	enumok:
         System::Call 'kernel32::lstrlen(t)i (i r3).r5' ; (t) is here to trigger A/W detection
