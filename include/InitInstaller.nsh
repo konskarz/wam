@@ -20,10 +20,10 @@ SubCaption 4 " "
 ComponentText "$INSTDIR" "" "Applications:"
 ShowInstDetails show
 
-Var CMD ; command line parameters
-Var DLS ; downloads directory
-Var EDR ; installer drive
-Var IND ; installer configuration file directory
+Var CommandLineParameters
+Var EXEROOT
+Var INIDIR
+Var DOWNLOADS
 Var INI ; installer configuration file
 Var DLM ; delimiter for lists of items
 Var AUT ; sections to process automatically
@@ -34,16 +34,16 @@ Var AUT ; sections to process automatically
 !include ".\include\ConfigurationAccess.nsh"
 
 Function InitInstaller
-	${GetParameters} $CMD
+	${GetParameters} $CommandLineParameters
 	Call HandleElevation
-	GetKnownFolderPath $DLS ${FOLDERID_Downloads}
+	${GetRoot} "$EXEDIR" $EXEROOT
+	StrCpy $INIDIR "$EXEDIR"
+	GetKnownFolderPath $DOWNLOADS ${FOLDERID_Downloads}
 	IfErrors 0 +2
-		StrCpy $DLS "$DOCUMENTS\Downloads"
-	${GetRoot} "$EXEDIR" $EDR
-	StrCpy $IND "$EXEDIR"
-	${ExpandEnvStrPlus} "$CMD" $CMD
+		StrCpy $DOWNLOADS "$DOCUMENTS\Downloads"
+	${ExpandEnvStrPlus} "$CommandLineParameters" $CommandLineParameters
 	Call DefineIni
-	${GetParent} "$INI" $IND
+	${GetParent} "$INI" $INIDIR
 	Call DefineInstDir
 	${ReadINIEntry} "${INSTNAME}" "dlm" $DLM
 	${ReadINIEntry} "${INSTNAME}" "aut" $AUT
@@ -59,7 +59,7 @@ Function HandleElevation
 	StrCpy $0 ""
 	${IsOption} "/E" $0
 	StrCmp "$0" "true" 0 Done
-		StrCpy $0 "$CMD "
+		StrCpy $0 "$CommandLineParameters "
 		${WordReplace} "$0" "/E " "" "+" $0
 		StrCmp "$INSTDIR" "${DEFAULTINSTDIR}" +2
 			StrCpy $0 "$0 /D=$INSTDIR"
@@ -72,9 +72,9 @@ FunctionEnd
 Function DefineIni
 	${ReadOption} "/C=" $INI
 	IfFileExists "$INI" Done
-		StrCpy $INI "$EXEDIR\${INSTNAME}.ini"
+		StrCpy $INI "$INIDIR\${INSTNAME}.ini"
 		IfFileExists "$INI" Done
-			SetOutPath $EXEDIR
+			SetOutPath $INIDIR
 			File "resources\${INSTNAME}.ini"
 	Done:
 FunctionEnd

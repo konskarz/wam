@@ -67,11 +67,17 @@ Function InitSection
 	SectionSetText $CurrentSectionIndex "$IniSectionName"
 	StrCmp "$SectionSelectionMode" "${SKIP_TARGET_CHECK}" 0 +2
 		Return
-	${IfTarget} "$IniSectionName" "CheckExisting"
+	Call SetExistingTargetFlags
 FunctionEnd
 
-Function CheckExisting
-	SectionSetFlags $CurrentSectionIndex $ExistingTargetSectionFlags
+Function SetExistingTargetFlags
+	Push $0
+	${ReadAndExpandIniEntry} "$IniSectionName" "trg" $0
+	IfErrors Done
+		IfFileExists "$0" 0 Done
+			SectionSetFlags $CurrentSectionIndex $ExistingTargetSectionFlags
+	Done:
+	Pop $0
 FunctionEnd
 
 Function AutoFlags
