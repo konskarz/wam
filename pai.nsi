@@ -3,28 +3,29 @@
 
 Var UPD
 
-!include ".\include\InitMgr.nsh"
-!include ".\include\ConfigMgr.nsh"
-!include ".\include\SelectMgr.nsh"
-!include ".\include\InstallWrk.nsh"
+!include ".\include\InitInstaller.nsh"
+!include ".\include\ConfigurationAccess.nsh"
+!include ".\include\InitComponents.nsh"
+!include ".\include\Installation.nsh"
 
 Function .onInit
-	Call InitConfig
+	Call InitInstaller
 	${IsOption} "/U" $UPD
 	StrCmp "$UPD" "true" Update
-		${InitSelect} ${SELECTMGR_MISSING_TARGETS} ${SELECTMGR_MULTIPLE_SELECTION}
+		${InitComponents} ${MISSING_TARGETS} ${MULTIPLE_SELECTION}
 		Return
 	Update:
-	${InitSelect} ${SELECTMGR_EXISTING_TARGETS} ${SELECTMGR_MULTIPLE_SELECTION}
+	${InitComponents} ${EXISTING_TARGETS} ${MULTIPLE_SELECTION}
 FunctionEnd
 
 Function Install
 	Call InitInstall
 	IfErrors 0 +2
 		Return
-	StrCmp "$UPD" "true" +3
+	StrCmp "$UPD" "true" Update
 		Call ProcessInstall
 		Return
+	Update:
 	Call ProcessUpdate
 FunctionEnd
 

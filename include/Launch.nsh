@@ -1,4 +1,6 @@
-Var IST	; installer section text, same as INI section name in SelectMgr.nsh
+; Uses global variable initialized by InitInstaller.nsh: $DLM.
+
+Var IST	; installer section text, same as INI section name in InitComponents.nsh
 Var TRG	; main program executable to launch
 Var ARG	; command line arguments for main program executable
 Var PTH	; string to prepend to %PATH% environment variable
@@ -15,12 +17,11 @@ Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
-!include ".\include\ConfigMgr.nsh"
+!include ".\include\ConfigurationAccess.nsh"
 !include ".\include\LoopThroughValues.nsh"
 !include ".\include\BackupAndRestore.nsh"
-!include ".\include\PathFix.nsh"
+!include ".\include\FixPath.nsh"
 
-; Uses global variable initialized by InitMgr.nsh: $DLM.
 Function InitLaunch
 	Pop $IST									; _sectionindex
 	SectionGetText $IST $IST
@@ -165,8 +166,8 @@ Function FixSettings
 	StrCmp "'$PFC'" "''" +2
 		IfFileExists "$TMP\$PFC" +2
 			Return
-	DetailPrint "PathFix: $TMP\$PFC"
-	${PathFix} "$TMP\$PFC" "$DLM" "ExpandEnvStrPlus"		; _file _delimiter _function
+	DetailPrint "FixPath: $TMP\$PFC"
+	${FixPath} "$TMP\$PFC" "$DLM" "ExpandEnvStrPlus"		; _file _delimiter _function
 FunctionEnd
 
 Function ImportSettings

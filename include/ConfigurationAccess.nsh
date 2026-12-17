@@ -1,10 +1,11 @@
+; Uses global variables initialized by InitInstaller.nsh: $EDR, $DLS, $CMD, $INI, $IND.
+
 !ifndef WAM_CONFIGMGR_INCLUDED
 !define WAM_CONFIGMGR_INCLUDED
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 
-; Uses global variables initialized by InitMgr.nsh: $EDR, $DLS, $CMD, $INI, $IND.
 !define ExpandEnvStrPlus '!insertmacro ExpandEnvStrPlus'
 
 !macro ExpandEnvStrPlus _STRING _RESULT
@@ -23,7 +24,7 @@ Function ExpandEnvStrPlus
 	${WordReplace} "$0" "%INSTDIR%" "$INSTDIR" "+" $0
 	${WordReplace} "$0" "%DOCUMENTS%" "$DOCUMENTS" "+" $0
 	${WordReplace} "$0" "%LOCALAPPDATA%" "$LOCALAPPDATA" "+" $0
-	ExpandEnvStrings $0 "$0"		; result input
+	ExpandEnvStrings $0 "$0"
 	Exch $0
 FunctionEnd
 

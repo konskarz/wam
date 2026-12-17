@@ -1,13 +1,13 @@
 !define INSTNAME "pal"
 !define INSTDESC "Portable Applications Launcher"
 
-!include ".\include\InitMgr.nsh"
-!include ".\include\SelectMgr.nsh"
-!include ".\include\LaunchWrk.nsh"
+!include ".\include\InitInstaller.nsh"
+!include ".\include\InitComponents.nsh"
+!include ".\include\Launch.nsh"
 
 Function .onInit
-	Call InitConfig
-	${InitSelect} ${SELECTMGR_SKIP_TARGET_CHECK} ${SELECTMGR_SINGLE_SELECTION}
+	Call InitInstaller
+	${InitComponents} ${SKIP_TARGET_CHECK} ${SINGLE_SELECTION}
 FunctionEnd
 
 Function Install
@@ -15,18 +15,21 @@ Function Install
 	IfErrors 0 +2
 		Return
 	Call IsRunning
-	IfErrors +3
+	IfErrors NotRunning
 		Call ExecuteAndContinue
 		Return
+	NotRunning:
 	Call IsSimple
-	IfErrors +3
+	IfErrors NotSimple
 		Call ExecuteAndContinue
 		Return
+	NotSimple:
 	Call IsSemiPortable
-	IfErrors +4
+	IfErrors NotSemiPortable
 		Call ProcessSetup
 		Call ExecuteAndContinue
 		Return
+	NotSemiPortable:
 	Call ProcessBackup
 	Call ProcessSetup
 	Call ExecuteAndWait

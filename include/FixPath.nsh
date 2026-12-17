@@ -1,20 +1,20 @@
 !include "WordFunc.nsh"
 
-!define PathFix '!insertmacro PathFix'
+!define FixPath '!insertmacro FixPath'
 
-!macro PathFix _CONFIG_FILE _DELIMITER _FUNC
+!macro FixPath _CONFIG_FILE _DELIMITER _FUNC
 	Push $0
 	GetFunctionAddress $0 "${_FUNC}"
 	Push $0
 	Push "${_DELIMITER}"
 	Push "${_CONFIG_FILE}"
-	Call PathFix
+	Call FixPath
 	Pop $0
 !macroend
 
 !addPluginDir ".\external\NewTextReplace"
 
-Function PathFix
+Function FixPath
 	ClearErrors
 	Exch $0		; _CONFIG_FILE
 	Exch

@@ -1,9 +1,9 @@
-Var IST	; installer section text, same as INI section name in SelectMgr.nsh
+Var IST	; installer section text, same as INI section name in InitComponents.nsh
 Var SRC	; installation source file
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
-!include ".\include\ConfigMgr.nsh"
+!include ".\include\ConfigurationAccess.nsh"
 
 Function InitInstall
 	Pop $IST										; sectionindex

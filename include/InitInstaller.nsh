@@ -20,20 +20,20 @@ SubCaption 4 " "
 ComponentText "$INSTDIR" "" "Applications:"
 ShowInstDetails show
 
-Var CMD	; command line parameters
-Var DLS	; downloads directory
-Var EDR	; installer drive
-Var IND	; installer configuration file directory
-Var INI	; installer configuration file
-Var DLM	; delimiter for lists of items
-Var AUT	; sections to process automatically
+Var CMD ; command line parameters
+Var DLS ; downloads directory
+Var EDR ; installer drive
+Var IND ; installer configuration file directory
+Var INI ; installer configuration file
+Var DLM ; delimiter for lists of items
+Var AUT ; sections to process automatically
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 !include "WinCore.nsh"
-!include ".\include\ConfigMgr.nsh"
+!include ".\include\ConfigurationAccess.nsh"
 
-Function InitConfig
+Function InitInstaller
 	${GetParameters} $CMD
 	Call HandleElevation
 	GetKnownFolderPath $DLS ${FOLDERID_Downloads}
@@ -81,13 +81,13 @@ FunctionEnd
 
 Function DefineInstDir
 	StrCmp "$INSTDIR" "${DEFAULTINSTDIR}" +2
-		Return			; modified with /D=path switch
+		Return ; modified with /D=path switch
 	${ReadAndExpandINIEntry} "${INSTNAME}" "dir" $INSTDIR
 	IfErrors 0 Defined
 		StrCpy $INSTDIR "${DEFAULTINSTDIR}"
 		Return
 	Defined:
-	Push $R9			; path, $R0-$R9 not used by GetDrives
+	Push $R9 ; path, $R0-$R9 not used by GetDrives
 	${WordFind} "$INSTDIR" "[locate]" "E+1}" $R9
 	IfErrors Done
 		StrCpy $INSTDIR "${DEFAULTINSTDIR}"
@@ -96,7 +96,7 @@ Function DefineInstDir
 	Pop $R9
 FunctionEnd
 
-Function FindPath		; $9 = drive, $R9 = path
+Function FindPath ; $9 = drive, $R9 = path
 	IfFileExists "$9$R9" Found
 		Push $0
 		Return
