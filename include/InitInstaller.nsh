@@ -57,8 +57,8 @@ FunctionEnd
 Function HandleElevation
 	Push $0
 	StrCpy $0 ""
-	${IsOption} "/E" $0
-	StrCmp "$0" "true" 0 Done
+	${IsOption} "/E"
+	IfErrors Done
 		StrCpy $0 "$CommandLineParameters "
 		${WordReplace} "$0" "/E " "" "+" $0
 		StrCmp "$INSTDIR" "${DEFAULTINSTDIR}" +2

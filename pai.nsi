@@ -1,8 +1,6 @@
 !define INSTNAME "pai"
 !define INSTDESC "Portable Applications Installer"
 
-Var UPD
-
 !include ".\include\InitInstaller.nsh"
 !include ".\include\ConfigurationAccess.nsh"
 !include ".\include\InitComponents.nsh"
@@ -10,8 +8,8 @@ Var UPD
 
 Function .onInit
 	Call InitInstaller
-	${IsOption} "/U" $UPD
-	StrCmp "$UPD" "true" Update
+	${IsOption} "/U"
+	IfErrors 0 Update
 		${InitComponents} ${MISSING_TARGETS} ${MULTIPLE_SELECTION}
 		Return
 	Update:
@@ -22,7 +20,8 @@ Function Install
 	Call InitInstall
 	IfErrors 0 +2
 		Return
-	StrCmp "$UPD" "true" Update
+	${IsOption} "/U"
+	IfErrors 0 Update
 		Call ProcessInstall
 		Return
 	Update:
