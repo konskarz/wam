@@ -21,15 +21,10 @@ Function Install
 	NotRunning:
 	Call IsSimple
 	IfErrors NotSimple
-		Call ExecuteAndContinue
-		Return
-	NotSimple:
-	Call IsSemiPortable
-	IfErrors NotSemiPortable
 		Call ProcessSetup
 		Call ExecuteAndContinue
 		Return
-	NotSemiPortable:
+	NotSimple:
 	Call ProcessBackup
 	Call ProcessSetup
 	Call ExecuteAndWait

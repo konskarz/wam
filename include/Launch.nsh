@@ -3,6 +3,7 @@
 Var IST	; installer section text, same as INI section name in InitComponents.nsh
 Var TRG	; main program executable to launch
 Var ARG	; command line arguments for main program executable
+Var CWD ; working directory for the main program executable
 Var PTH	; string to prepend to %PATH% environment variable
 Var ENV	; list of environment variables to set separated by $DLM
 Var LFL	; list of local files to monitor (backup, remove, restore) separated by $DLM
@@ -11,51 +12,51 @@ Var LRL	; list of local registry keys to monitor (backup, remove, restore) separ
 Var TMP	; temporary directory with program settings, default: $TEMP\$IST
 Var PSD	; program settings directory to copy in $TMP
 Var PSR	; program settings registry file(*.reg) to import
-Var PFC	; path fix configuration file in $TMP with search and replace values separated by $DLM
-Var PRE	; command to execute after applying $PSD, $PFC, $PSR
-Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL, spm: semi-portable mode
+Var PRE	; command to execute after applying psd, fp#, psr
+Var PST	; command to execute before removing $TMP and restoring $LFL, $LDL, $LRL
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
 !include ".\include\LoopThroughValues.nsh"
+!include ".\include\LoopThroughINIEntries.nsh"
 !include ".\include\BackupAndRestore.nsh"
-!include ".\include\FixPath.nsh"
 
 Function InitLaunch
-	Pop $IST									; _sectionindex
+	Pop $IST
 	SectionGetText $IST $IST
 	DetailPrint "Section: $IST"
 	${ReadAndExpandIniEntry} "$IST" "trg" $TRG
-	IfErrors 0 +4
+	IfErrors 0 Defined
 		DetailPrint "Main executable is not specified"
 		SetErrors
 		Return
-	Push $0										; arg/ins
+	Defined:
+	Push $0
 	${ReadOption} "/arg=" $ARG
 	${ReadAndExpandIniEntry} "$IST" "arg" $0
 	IfErrors +2
 		StrCpy $ARG '$0 $ARG'
 	${ReadAndExpandIniEntry} "$IST" "ins" $0
-	IfErrors +3
+	IfErrors NoIns
 		IfFileExists "$TRG" +2
 			ExecWait $0
+	NoIns:
 	${ReadAndExpandIniEntry} "$IST" "pth" $PTH
-	IfErrors +3
-		StrCmp "'$PTH'" "''" +2
-			Call SetPath
+	IfErrors +2
+		Call SetPath
 	${ReadAndExpandIniEntry} "$IST" "env" $ENV
-	IfErrors Done
-		StrCmp "'$ENV'" "''" Done
-			${LoopThroughValues} "$ENV" "$DLM" "SetEnv"		; _values _delimiter _function
-	Done:
+	IfErrors NoEnv
+		${LoopThroughValues} "$ENV" "$DLM" "SetEnv"
+	NoEnv:
+	${ReadAndExpandIniEntry} "$IST" "cwd" $CWD
 	Pop $0
 	ClearErrors
 FunctionEnd
 
 Function SetPath
-	Push $0								; buffer
-	Push $1								; path
+	Push $0 ; buffer
+	Push $1 ; path
 	ReadEnvStr $1 "PATH"
 	StrCpy $1 "$PTH;$1"
 	System::Call 'KERNEL32::SetEnvironmentVariable(t "PATH", t "$1")i.r0'
@@ -65,14 +66,14 @@ Function SetPath
 	Pop $0
 FunctionEnd
 
-Function SetEnv							; $3 = statement
-	Push $0								; buffer
-	Push $1								; name
-	Push $2								; value
+Function SetEnv ; $3 = statement
+	Push $0 ; buffer
+	Push $1 ; name
+	Push $2 ; value
 	${WordFind} "$3" "=" "+01" $1
 	${WordFind} "$3" "=" "+02}*" $2
-	StrCmp "'$1'" "''" Done
-	StrCmp "'$2'" "''" Done
+	StrCmp "$1" "" Done
+	StrCmp "$2" "" Done
 		IfFileExists "$2" +2
 			CreateDirectory "$2"
 		System::Call 'KERNEL32::SetEnvironmentVariable(t "$1", t "$2")i.r0'
@@ -85,8 +86,8 @@ Function SetEnv							; $3 = statement
 FunctionEnd
 
 Function IsRunning
-	Push $R0						; name/status
-	${GetFileName} "$TRG" $R0		; target/result
+	Push $R0
+	${GetFileName} "$TRG" $R0
 	DetailPrint "Find process: $R0"
 	nsExec::ExecToLog '"$SYSDIR\cmd.exe" /C $SYSDIR\tasklist /FO CSV /NH /FI "IMAGENAME eq $R0" | $SYSDIR\find /I "$R0"'
 	Pop $R0
@@ -103,34 +104,23 @@ Function IsSimple
 	${ReadAndExpandIniEntry} "$IST" "ldl" $LDL
 	${ReadIniEntry} "$IST" "lrl" $LRL
 	${ReadAndExpandIniEntry} "$IST" "psd" $PSD
-	${ReadAndExpandIniEntry} "$IST" "psr" $PSR
-	${ReadAndExpandIniEntry} "$IST" "pfc" $PFC
-	${ReadAndExpandIniEntry} "$IST" "pre" $PRE
 	${ReadAndExpandIniEntry} "$IST" "pst" $PST
 	ClearErrors
-	StrCmp "'$LFL$LDL$LRL$PSD$PSR$PFC$PRE$PST'" "''" +2
-		SetErrors
-FunctionEnd
-
-Function IsSemiPortable
-	ClearErrors
-	StrCmp "$PST" "spm" +2
+	StrCmp "$LFL$LDL$LRL$PSD$PST" "" +2
 		SetErrors
 FunctionEnd
 
 Function ExecuteAndContinue
-	Push $R0						; path
-	${GetParent} "$TRG" $R0			; target/result
-	SetOutPath "$R0"				; Some programs attempt to read from it
-	Pop $R0
-	StrCmp "'$ARG'" "''" NoArg
-		DetailPrint 'Parameters: $ARG'
-		ExecShell "open" '"$TRG"' '$ARG'
+	StrCmp "$CWD" "" +2
+		StrCpy $OUTDIR "$CWD"
+	StrCmp "$ARG" "" NoArg
+		DetailPrint "Parameters: $ARG"
+		ExecShell "" "$TRG" "$ARG"
 		IfErrors 0 +2
 			Exec '"$TRG" $ARG'
 		Return
 	NoArg:
-	ExecShell "open" '"$TRG"'
+	ExecShell "" "$TRG"
 	IfErrors 0 +2
 		Exec '"$TRG"'
 FunctionEnd
@@ -139,17 +129,19 @@ Function ProcessSetup
 	${ReadAndExpandIniEntry} "$IST" "tmp" $TMP
 	IfErrors 0 +2
 		StrCpy $TMP "$TEMP\$IST"
-	IfFileExists "$TMP" +2			; semi-portable mode
+	IfFileExists "$TMP" +2
 		Call CopySettings
 	Call FixSettings
 	Call ImportSettings
-	StrCmp "'$PRE'" "''" +3
+	${ReadAndExpandIniEntry} "$IST" "pre" $PRE
+	IfErrors Done
 		Push '$PRE'
 		Call ExecuteToLog
+	Done:
 FunctionEnd
 
 Function CopySettings
-	StrCmp "'$PSD'" "''" +2
+	StrCmp "$PSD" "" +2
 		IfFileExists "$PSD" +2
 			Return
 	CreateDirectory "$TMP"
@@ -157,21 +149,27 @@ Function CopySettings
 	${Locate} "$TMP" "/L=F" "FixFileAttr"
 FunctionEnd
 
-Function FixFileAttr				; $R9 = file
+Function FixFileAttr ; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
 
+!addPluginDir ".\external\NewTextReplace"
+!include ".\include\FixPath.nsh"
+
 Function FixSettings
-	StrCmp "'$PFC'" "''" +2
-		IfFileExists "$TMP\$PFC" +2
-			Return
-	DetailPrint "FixPath: $TMP\$PFC"
-	${FixPath} "$TMP\$PFC" "$DLM" "ExpandEnvStrPlus"		; _file _delimiter _function
+	${LoopThroughINIEntries} "$IST" "fp" "FixPathEntry"
+	newtextreplace::_Unload
+FunctionEnd
+
+Function FixPathEntry ; $3 = ENTRY, $4 = INDEX
+	DetailPrint "Fix Path $4: $3"
+	${FixPath} "$3" "$DLM" "ExpandEnvStrPlus"
 FunctionEnd
 
 Function ImportSettings
-	StrCmp "'$PSR'" "''" +2
+	${ReadAndExpandIniEntry} "$IST" "psr" $PSR
+	IfErrors +2
 		IfFileExists "$PSR" +2
 			Return
 	Push '"$SYSDIR\reg.exe" import "$PSR"'
@@ -179,42 +177,44 @@ Function ImportSettings
 FunctionEnd
 
 Function ProcessBackup
-	StrCmp "'$LRL'" "''" NoLrl
-		${LoopThroughValues} "$LRL" "$DLM" "BackupReg"		; _values _delimiter _function
+	StrCmp "$LRL" "" NoLrl
+		${LoopThroughValues} "$LRL" "$DLM" "BackupReg"
 	NoLrl:
-	StrCmp "'$LFL'" "''" NoLfl
-		${LoopThroughValues} "$LFL" "$DLM" "BackupFile"		; _values _delimiter _function
+	StrCmp "$LFL" "" NoLfl
+		${LoopThroughValues} "$LFL" "$DLM" "BackupFile"
 	NoLfl:
-	StrCmp "'$LDL'" "''" NoLdl
-		${LoopThroughValues} "$LDL" "$DLM" "BackupDir"		; _values _delimiter _function
+	StrCmp "$LDL" "" NoLdl
+		${LoopThroughValues} "$LDL" "$DLM" "BackupDir"
 	NoLdl:
 FunctionEnd
 
 Function ExecuteAndWait
-	StrCpy $TRG '"$TRG"'
-	StrCmp "'$ARG'" "''" +2
-		StrCpy $TRG '$TRG $ARG'
-	SetOutPath "$TMP"	; Some programs attempt to write in it
-	ExecWait $TRG
-	SetOutPath "$PROFILE"
+	StrCmp "$CWD" "" +2
+		StrCpy $OUTDIR "$CWD"
+	StrCmp "$ARG" "" NoArg
+		ExecShellWait "" "$TRG" "$ARG"
+		Return
+	NoArg:
+	ExecShellWait "" "$TRG"
 FunctionEnd
 
 Function ProcessRemove
-	StrCmp "'$PST'" "''" +3
+	StrCmp "$PST" "" NoPst
 		Push '$PST'
 		Call ExecuteToLog
+	NoPst:
 	IfFileExists "$TMP" 0 +2
 		RMDir /r "$TMP\"
 FunctionEnd
 
 Function ProcessRestore
-	StrCmp "'$LDL'" "''" NoLdl
-		${LoopThroughValues} "$LDL" "$DLM" "RestoreDir"		; _values _delimiter _function
+	StrCmp "$LDL" "" NoLdl
+		${LoopThroughValues} "$LDL" "$DLM" "RestoreDir"
 	NoLdl:
-	StrCmp "'$LFL'" "''" NoLfl
-		${LoopThroughValues} "$LFL" "$DLM" "RestoreFile"	; _values _delimiter _function
+	StrCmp "$LFL" "" NoLfl
+		${LoopThroughValues} "$LFL" "$DLM" "RestoreFile"
 	NoLfl:
-	StrCmp "'$LRL'" "''" NoLrl
-		${LoopThroughValues} "$LRL" "$DLM" "RestoreReg"		; _values _delimiter _function
+	StrCmp "$LRL" "" NoLrl
+		${LoopThroughValues} "$LRL" "$DLM" "RestoreReg"
 	NoLrl:
 FunctionEnd

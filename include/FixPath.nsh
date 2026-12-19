@@ -1,65 +1,51 @@
+!ifndef FIXPATH_INCLUDED
+!define FIXPATH_INCLUDED
+
 !include "WordFunc.nsh"
 
 !define FixPath '!insertmacro FixPath'
 
-!macro FixPath _CONFIG_FILE _DELIMITER _FUNC
+!macro FixPath _ENTRY _DELIMITER _FUNCTION
 	Push $0
-	GetFunctionAddress $0 "${_FUNC}"
+	GetFunctionAddress $0 "${_FUNCTION}"
 	Push $0
 	Push "${_DELIMITER}"
-	Push "${_CONFIG_FILE}"
+	Push "${_ENTRY}"
 	Call FixPath
 	Pop $0
 !macroend
 
-!addPluginDir ".\external\NewTextReplace"
-
 Function FixPath
 	ClearErrors
-	Exch $0		; _CONFIG_FILE
+	Exch $0 ; _ENTRY
 	Exch
-	Exch $1		; _DELIMITER
+	Exch $1 ; _DELIMITER
 	Exch
 	Exch 2
-	Exch $2		; _FUNC
+	Exch $2 ; _FUNCTION
 	Exch 2
-	Push $3		; _CONFIG_FILE file handle
-	Push $4     ; LINE_TEXT
-	Push $5     ; SOURCE_DIR
-	Push $6		; SOURCE_FILE
-	Push $7     ; SEARCH_TEXT
-	Push $8     ; REPLACEMENT
-	Push $9     ; FILE_SEPARATOR
-	IfFileExists "$0" +1 Done
-		FileOpen $3 $0 r
-		IfErrors Done
-			Loop:
-			FileRead $3 $4
-			IfErrors ExitLoop
-				${StrFilter} $4 "" "" "$\r$\n" $4
-				${WordFind} $4 $1 "+3" $6
-				IfErrors Loop
-					${WordFind} "$0" "\" "-2{*" $5
-					IfFileExists "$5\$6" +1 Loop
-						${WordFind} $4 $1 "+1" $7
-						IfErrors Loop
-							Call GetReplacement
-							IfErrors Loop
-								${WordFind} $4 $1 "+2" $9
-								IfErrors Loop
-									Call SeparatorFix
-									DetailPrint "Replace: $7$9 with $8$9 in $5\$6"
-									newtextreplace::_ReplaceInFile /NOUNLOAD "$5\$6" "$5\$6" "$7$9" "$8$9" "/S=1 /C=0 /AO=1"
-									Pop $4
-									Goto Loop
-			ExitLoop:
-			newtextreplace::_Unload
-			FileClose $3
-			Delete "$0"
+	Push $3 ; SEARCH_IN_FILE
+	Push $4 ; SEARCH_TEXT
+	Push $5 ; REPLACEMENT
+	Push $6 ; FILE_SEPARATOR
+
+	${WordFind} $0 $1 "+3" $3
+	IfErrors Done
+		Push $3
+		Call $2
+		Pop $3
+		IfFileExists "$3" 0 Done
+			${WordFind} $0 $1 "+1" $4
+			IfErrors Done
+				Call GetReplacement
+				IfErrors Done
+					${WordFind} $0 $1 "+2" $6
+					IfErrors Done
+						Call FixSeparator
+						DetailPrint "Replace: $4$6 with $5$6 in $3"
+						newtextreplace::_ReplaceInFile /NOUNLOAD "$3" "$3" "$4$6" "$5$6" "/S=1 /C=0 /AO=1"
+						Pop $0
 	Done:
-	Pop $9
-	Pop $8
-	Pop $7
 	Pop $6
 	Pop $5
 	Pop $4
@@ -69,22 +55,21 @@ Function FixPath
 	Pop $0
 FunctionEnd
 
-Function GetReplacement	;$2=FUNCTION, $5: SOURCE_DIR, $7: SEARCH_TEXT, $8: REPLACEMENT
-	StrCmp "$7" "%PFCDIR%" +1 +3
-		StrCpy $8 "$5"
-		Return
-	Push $7
+Function GetReplacement ; $2=FUNCTION, $4=SEARCH_TEXT, $5=REPLACEMENT
+	Push $4
 	Call $2
-	Pop $8
-	StrCmp "$7" "$8" +2
+	Pop $5
+	StrCmp "$4" "$5" +2
 		Return
 	SetErrors
 FunctionEnd
 
-Function SeparatorFix	; $8: REPLACEMENT, $9: FILE_SEPARATOR
-	StrCmp "$9" "\\" Fix
-		StrCmp "$9" "/" Fix
+Function FixSeparator ; $5=REPLACEMENT, $6=FILE_SEPARATOR
+	StrCmp "$6" "\\" Fix
+		StrCmp "$6" "/" Fix
 			Return
 	Fix:
-	${WordReplace} "$8" "\" "$9" "+" "$8"	; input_string word_to_replace replace_with options result
+	${WordReplace} "$5" "\" "$6" "+" "$5"
 FunctionEnd
+
+!endif

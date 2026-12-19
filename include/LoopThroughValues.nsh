@@ -17,20 +17,20 @@
 
 Function LoopThroughValues
 	ClearErrors
-	Exch $0	; _VALUES
+	Exch $0 ; _VALUES
 	Exch
-	Exch $1	; _DELIMITER
+	Exch $1 ; _DELIMITER
 	Exch
 	Exch 2
-	Exch $2	; _FUNCTION
+	Exch $2 ; _FUNCTION
 	Exch 2
-	Push $3	; _VALUE
+	Push $3 ; _VALUE
 	Loop:
-		StrCmp "'$0'" "''" Done
-		${WordFind} "$0" "$1" "+01" $3		; value
-		${WordFind} "$0" "$1" "+02}*" $0	; next value
+		StrCmp "$0" "" Done
+		${WordFind} "$0" "$1" "+01" $3 ; value
+		${WordFind} "$0" "$1" "+02}*" $0 ; next value
 		Call $2
-		StrCmp $0 $3 Done	; the same
+		StrCmp $0 $3 Done
 		Goto Loop
 	Done:
 	Pop $3

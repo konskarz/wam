@@ -4,6 +4,7 @@ Var SRC	; installation source file
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
+!include ".\include\LoopThroughINIEntries.nsh"
 
 Function InitInstall
 	Pop $IST										; sectionindex
@@ -70,6 +71,13 @@ Function UpdateSource
 	SetErrors
 FunctionEnd
 
+Function ProcessTarget
+	Call ProcessExtract
+	Call ProcessRename
+	Call ProcessExecute
+	Call ProcessCleanup
+FunctionEnd
+
 Function ProcessExtract
 	Push $0											; directory/status
 	${ReadAndExpandINIEntry} "$IST" "unz" $0
@@ -100,23 +108,18 @@ Function ProcessRename
 FunctionEnd
 
 Function ProcessExecute
-	Push $0											; string/status
-	Push $1											; counter
-	StrCpy $1 1
-	Loop:
-		${ReadAndExpandINIEntry} "$IST" "ex$1" $0
-		IfErrors Done								; no/blank ex# property
-			DetailPrint "Execute $1: $0"
-			nsExec::ExecToLog '$0'
-			Pop $0
-			StrCmp $0 0 +3
-				DetailPrint "Status: $0"
-				SetErrors
-			IntOp $1 $1 + 1
-			Goto Loop
+	${LoopThroughINIEntries} "$IST" "ex" "ExecuteEntry"
+FunctionEnd
+
+Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
+	${ExpandEnvStrPlus} "$3" $3
+	DetailPrint "Execute $4: $3"
+	nsExec::ExecToLog '$3'
+	Pop $3
+	StrCmp $3 0 Done
+		DetailPrint "Status: $3"
+		SetErrors
 	Done:
-	Pop $1
-	Pop $0
 FunctionEnd
 
 Function ProcessCleanup
@@ -127,13 +130,6 @@ Function ProcessCleanup
 		RMDir /r "$SRC.unp"
 	IfFileExists "$SRC.bak" 0 +2
 		Delete "$SRC.bak"
-FunctionEnd
-
-Function ProcessTarget
-	Call ProcessExtract
-	Call ProcessRename
-	Call ProcessExecute
-	Call ProcessCleanup
 FunctionEnd
 
 Function UpdateTarget
