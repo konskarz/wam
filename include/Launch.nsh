@@ -1,6 +1,6 @@
 ; Uses global variable initialized by InitInstaller.nsh: $DLM.
 
-Var InstallerSectionText
+Var SectionName
 Var MainExecutablePath
 Var CommandLineArguments
 Var WorkingDirectory
@@ -19,10 +19,10 @@ Var SettingsDirectory
 !include ".\include\BackupAndRestore.nsh"
 
 Function InitLaunch
-	Pop $InstallerSectionText
-	SectionGetText $InstallerSectionText $InstallerSectionText
-	DetailPrint "Section: $InstallerSectionText"
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "trg" $MainExecutablePath
+	Pop $SectionName
+	SectionGetText $SectionName $SectionName
+	DetailPrint "Section: $SectionName"
+	${ReadAndExpandIniEntry} "$SectionName" "trg" $MainExecutablePath
 	IfErrors 0 MainExecutableSpecified
 		DetailPrint "Main executable is not specified"
 		SetErrors
@@ -30,23 +30,23 @@ Function InitLaunch
 	MainExecutableSpecified:
 	Push $0
 	${ReadOption} "/arg=" $CommandLineArguments
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "arg" $0
+	${ReadAndExpandIniEntry} "$SectionName" "arg" $0
 	IfErrors +2
 		StrCpy $CommandLineArguments '$0 $CommandLineArguments'
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "ins" $0
+	${ReadAndExpandIniEntry} "$SectionName" "ins" $0
 	IfErrors NoInstallCommand
 		IfFileExists "$MainExecutablePath" +2
 			ExecWait $0
 	NoInstallCommand:
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "pth" $0
+	${ReadAndExpandIniEntry} "$SectionName" "pth" $0
 	IfErrors NoAdditionalPath
 		${SetPath} $0
 	NoAdditionalPath:
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "env" $0
+	${ReadAndExpandIniEntry} "$SectionName" "env" $0
 	IfErrors NoEnvironmentVariables
 		${LoopThroughValues} "$0" "$DLM" "SetEnv"
 	NoEnvironmentVariables:
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "cwd" $WorkingDirectory
+	${ReadAndExpandIniEntry} "$SectionName" "cwd" $WorkingDirectory
 	ClearErrors
 	Pop $0
 FunctionEnd
@@ -67,11 +67,11 @@ FunctionEnd
 
 Function IsSimple
 	Push $0
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "lfl" $LocalFiles
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "ldl" $LocalDirectories
-	${ReadIniEntry} "$InstallerSectionText" "lrl" $LocalRegistryKeys
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "psd" $SettingsDirectory
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "pst" $0
+	${ReadAndExpandIniEntry} "$SectionName" "lfl" $LocalFiles
+	${ReadAndExpandIniEntry} "$SectionName" "ldl" $LocalDirectories
+	${ReadIniEntry} "$SectionName" "lrl" $LocalRegistryKeys
+	${ReadAndExpandIniEntry} "$SectionName" "psd" $SettingsDirectory
+	${ReadAndExpandIniEntry} "$SectionName" "pst" $0
 	ClearErrors
 	StrCmp "$LocalFiles$LocalDirectories$LocalRegistryKeys$SettingsDirectory$0" "" +2
 		SetErrors
@@ -94,13 +94,13 @@ Function ExecuteAndContinue
 FunctionEnd
 
 Function ProcessSetup
-	${ReadAndExpandIniEntry} "$InstallerSectionText" "tmp" $TemporaryDirectory
+	${ReadAndExpandIniEntry} "$SectionName" "tmp" $TemporaryDirectory
 	IfErrors 0 +2
-		StrCpy $TemporaryDirectory "$TEMP\$InstallerSectionText"
+		StrCpy $TemporaryDirectory "$TEMP\$SectionName"
 	${CopySettings} "$SettingsDirectory" "$TemporaryDirectory"
-	${FixSettings} "$InstallerSectionText"
-	${ImportSettings} "$InstallerSectionText"
-	${ExecuteIniCommand} "$InstallerSectionText" "pre"
+	${FixSettings} "$SectionName"
+	${ImportSettings} "$SectionName"
+	${ExecuteIniCommand} "$SectionName" "pre"
 FunctionEnd
 
 Function ProcessBackup
@@ -126,7 +126,7 @@ Function ExecuteAndWait
 FunctionEnd
 
 Function ProcessRemove
-	${ExecuteIniCommand} "$InstallerSectionText" "pst"
+	${ExecuteIniCommand} "$SectionName" "pst"
 	IfFileExists "$TemporaryDirectory" 0 +2
 		RMDir /r "$TemporaryDirectory\"
 FunctionEnd

@@ -1,4 +1,4 @@
-Var InstallerSectionText
+Var SectionName
 Var SourceFile
 
 !include "WordFunc.nsh"
@@ -7,10 +7,10 @@ Var SourceFile
 !include ".\include\LoopThroughINIEntries.nsh"
 
 Function InitInstall
-	Pop $InstallerSectionText ; sectionindex
-	SectionGetText $InstallerSectionText $InstallerSectionText
-	DetailPrint "Section: $InstallerSectionText"
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "src" $SourceFile
+	Pop $SectionName ; sectionindex
+	SectionGetText $SectionName $SectionName
+	DetailPrint "Section: $SectionName"
+	${ReadAndExpandINIEntry} "$SectionName" "src" $SourceFile
 	IfErrors 0 Done
 		DetailPrint "Source file is not specified"
 		SetErrors
@@ -24,7 +24,7 @@ Function ProcessSource
 		Return
 	Push $0 ; directory/header/status
 	Push $1 ; download url
-	${ReadINIEntry} "$InstallerSectionText" "url" $1
+	${ReadINIEntry} "$SectionName" "url" $1
 	IfErrors Errors
 		${GetParent} "$SourceFile" $0
 		IfFileExists "$0" +2
@@ -32,7 +32,7 @@ Function ProcessSource
 		Push /END
 		Push "$SourceFile"
 		Push "$1"
-		${ReadINIEntry} "$InstallerSectionText" "hdr" $0
+		${ReadINIEntry} "$SectionName" "hdr" $0
 		IfErrors Download
 			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0
 			Push "$0"
@@ -82,7 +82,7 @@ FunctionEnd
 
 Function Process7ZA
 	Push $0 ; directory/status
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "7za" $0
+	${ReadAndExpandINIEntry} "$SectionName" "7za" $0
 	IfErrors Done
 		InitPluginsDir
 		IfFileExists "$PLUGINSDIR\7za.exe" +2
@@ -98,7 +98,7 @@ FunctionEnd
 
 Function ProcessMSI
 	Push $0 ; directory/status
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "msi" $0
+	${ReadAndExpandINIEntry} "$SectionName" "msi" $0
 	IfErrors Done
 		nsExec::ExecToLog '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
 		Pop $0
@@ -112,18 +112,18 @@ FunctionEnd
 Function ProcessRename
 	Push $0 ; parent item
 	Push $1 ; item to rename
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "ren" $1
+	${ReadAndExpandINIEntry} "$SectionName" "ren" $1
 	IfErrors Done
 		IfFileExists "$1" 0 Done
 			${GetParent} "$1" $0
-			Rename "$1" "$0\$InstallerSectionText"
+			Rename "$1" "$0\$SectionName"
 	Done:
 	Pop $1
 	Pop $0
 FunctionEnd
 
 Function ProcessExecute
-	${LoopThroughINIEntries} "$InstallerSectionText" "ex" "ExecuteEntry"
+	${LoopThroughINIEntries} "$SectionName" "ex" "ExecuteEntry"
 FunctionEnd
 
 Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
@@ -150,7 +150,7 @@ FunctionEnd
 
 Function UpdateTarget
 	Push $0 ; directory or file to update
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "upd" $0
+	${ReadAndExpandINIEntry} "$SectionName" "upd" $0
 	IfErrors 0 UpdateSpecified
 		Pop $0
 		Return
