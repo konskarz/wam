@@ -1,5 +1,5 @@
-Var InstallerSectionText	; installer section text, same as INI section name in InitComponents.nsh
-Var SRC	; installation source file
+Var InstallerSectionText
+Var SourceFile
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -7,38 +7,39 @@ Var SRC	; installation source file
 !include ".\include\LoopThroughINIEntries.nsh"
 
 Function InitInstall
-	Pop $InstallerSectionText										; sectionindex
+	Pop $InstallerSectionText ; sectionindex
 	SectionGetText $InstallerSectionText $InstallerSectionText
 	DetailPrint "Section: $InstallerSectionText"
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "src" $SRC
-	IfErrors 0 +3									; no/blank src property
+	${ReadAndExpandINIEntry} "$InstallerSectionText" "src" $SourceFile
+	IfErrors 0 Done
 		DetailPrint "Source file is not specified"
 		SetErrors
+	Done:
 FunctionEnd
 
 !addPluginDir ".\external\Inetc"
 
 Function ProcessSource
-	IfFileExists "$SRC" 0 +2
+	IfFileExists "$SourceFile" 0 +2
 		Return
-	Push $0											; directory/header/status
-	Push $1											; download url
+	Push $0 ; directory/header/status
+	Push $1 ; download url
 	${ReadINIEntry} "$InstallerSectionText" "url" $1
-	IfErrors Errors									; no/blank url property
-		${GetParent} "$SRC" $0
+	IfErrors Errors
+		${GetParent} "$SourceFile" $0
 		IfFileExists "$0" +2
 			CreateDirectory "$0"
 		Push /END
-		Push "$SRC"
+		Push "$SourceFile"
 		Push "$1"
 		${ReadINIEntry} "$InstallerSectionText" "hdr" $0
-		IfErrors ProcessDownload
+		IfErrors Download
 			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0
 			Push "$0"
 			Push /HEADER
-		ProcessDownload:
+		Download:
 		Push /NOCOOKIES
-		DetailPrint "Download: $1 to $SRC"
+		DetailPrint "Download: $1 to $SourceFile"
 		inetc::get
 		Pop $0
 		StrCmp $0 "OK" Done
@@ -50,42 +51,56 @@ Function ProcessSource
 	Pop $0
 FunctionEnd
 
-!define ProcessDelRen '!insertmacro ProcessDelRen'
+!define DeleteAndRename '!insertmacro DeleteAndRename'
 
-!macro ProcessDelRen _SRC _DST
-	IfFileExists "${_DST}" 0 +2
-		Delete "${_DST}"							; old/corrupted
-	IfFileExists "${_SRC}" 0 +2
-		Rename "${_SRC}" "${_DST}"
+!macro DeleteAndRename _SOURCE _DESTINATION
+	IfFileExists "${_DESTINATION}" 0 +2
+		Delete "${_DESTINATION}" ; existing (possibly corrupted) destination file
+	IfFileExists "${_SOURCE}" 0 +2
+		Rename "${_SOURCE}" "${_DESTINATION}"
 !macroend
 
 Function UpdateSource
-	${ProcessDelRen} "$SRC" "$SRC.bak"
-	IfErrors Errors									; old src file in use
+	${DeleteAndRename} "$SourceFile" "$SourceFile.bak"
+	IfErrors Errors ; old source file is still in use
 		Call ProcessSource
 		IfErrors +2
-			Return									; do not delete backup
-		IfFileExists "$SRC.bak" 0 Errors
-			${ProcessDelRen} "$SRC.bak" "$SRC"
+			Return ; preserve backup for rollback
+		IfFileExists "$SourceFile.bak" 0 Errors
+			${DeleteAndRename} "$SourceFile.bak" "$SourceFile"
 	Errors:
 	SetErrors
 FunctionEnd
 
 Function ProcessTarget
-	Call ProcessExtract
+	Call Process7ZA
+	Call ProcessMSI
 	Call ProcessRename
 	Call ProcessExecute
 	Call ProcessCleanup
 FunctionEnd
 
-Function ProcessExtract
-	Push $0											; directory/status
-	${ReadAndExpandINIEntry} "$InstallerSectionText" "unz" $0
-	IfErrors Done									; no/blank unz property
+Function Process7ZA
+	Push $0 ; directory/status
+	${ReadAndExpandINIEntry} "$InstallerSectionText" "7za" $0
+	IfErrors Done
 		InitPluginsDir
 		IfFileExists "$PLUGINSDIR\7za.exe" +2
 			File /oname=$PLUGINSDIR\7za.exe ".\external\7za\7za.exe"
-		nsExec::ExecToLog '"$PLUGINSDIR\7za.exe" x "$SRC" -o"$0" -y'
+		nsExec::ExecToLog '"$PLUGINSDIR\7za.exe" x "$SourceFile" -o"$0" -y'
+		Pop $0
+		StrCmp $0 "0" Done
+			DetailPrint "Status: $0"
+			SetErrors
+	Done:
+	Pop $0
+FunctionEnd
+
+Function ProcessMSI
+	Push $0 ; directory/status
+	${ReadAndExpandINIEntry} "$InstallerSectionText" "msi" $0
+	IfErrors Done
+		nsExec::ExecToLog '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
 		Pop $0
 		StrCmp $0 "0" Done
 			DetailPrint "Status: $0"
@@ -95,10 +110,10 @@ Function ProcessExtract
 FunctionEnd
 
 Function ProcessRename
-	Push $0											; parent item
-	Push $1											; item to rename
+	Push $0 ; parent item
+	Push $1 ; item to rename
 	${ReadAndExpandINIEntry} "$InstallerSectionText" "ren" $1
-	IfErrors Done									; no/blank ren property
+	IfErrors Done
 		IfFileExists "$1" 0 Done
 			${GetParent} "$1" $0
 			Rename "$1" "$0\$InstallerSectionText"
@@ -123,26 +138,28 @@ Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
 FunctionEnd
 
 Function ProcessCleanup
-	IfErrors 0 +3
+	IfErrors 0 NoErrors
 		SetErrors
 		Return
-	IfFileExists "$SRC.unp\*.*" 0 +2
-		RMDir /r "$SRC.unp"
-	IfFileExists "$SRC.bak" 0 +2
-		Delete "$SRC.bak"
+	NoErrors:
+	IfFileExists "$SourceFile.unp\*.*" 0 +2
+		RMDir /r "$SourceFile.unp"
+	IfFileExists "$SourceFile.bak" 0 +2
+		Delete "$SourceFile.bak"
 FunctionEnd
 
 Function UpdateTarget
-	Push $0							; directory or file to update
+	Push $0 ; directory or file to update
 	${ReadAndExpandINIEntry} "$InstallerSectionText" "upd" $0
-	IfErrors 0 +3
+	IfErrors 0 UpdateSpecified
 		Pop $0
 		Return
-	IfFileExists "$0" 0 BakDone
+	UpdateSpecified:
+	IfFileExists "$0" 0 BackupDone
 		IfFileExists "$0.bak\*.*" 0 +2
 			RMDir /r "$0.bak"
-		${ProcessDelRen} "$0" "$0.bak"
-	BakDone:
+		${DeleteAndRename} "$0" "$0.bak"
+	BackupDone:
 	ClearErrors
 	Exch $0
 	Call ProcessTarget
@@ -156,11 +173,11 @@ Function UpdateTarget
 		Return
 	Errors:
 	DetailPrint "Restore: $0"
-	IfFileExists "$0.bak" 0 ResDone
+	IfFileExists "$0.bak" 0 RestoreDone
 		IfFileExists "$0\*.*" 0 +2
 			RMDir /r "$0"
-		${ProcessDelRen} "$0.bak" "$0"
-	ResDone:
+		${DeleteAndRename} "$0.bak" "$0"
+	RestoreDone:
 	SetErrors
 	Pop $0
 FunctionEnd

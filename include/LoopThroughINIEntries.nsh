@@ -32,6 +32,7 @@ Function LoopThroughINIEntries
 		${ReadIniEntry} "$0" "$1$4" $3
 		IfErrors Done
 			Call $2
+			StrCmp $4 0 Done
 			IntOp $4 $4 + 1
 			Goto Loop
 	Done:

@@ -7,10 +7,11 @@
 
 !macro FixPath _ENTRY _DELIMITER _FUNCTION
 	Push $0
+	Push "${_ENTRY}"
+	Push "${_DELIMITER}"
 	GetFunctionAddress $0 "${_FUNCTION}"
 	Push $0
-	Push "${_DELIMITER}"
-	Push "${_ENTRY}"
+	Exch 2
 	Call FixPath
 	Pop $0
 !macroend
