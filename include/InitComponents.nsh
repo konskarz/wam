@@ -1,4 +1,4 @@
-; Uses global variables initialized by InitInstaller.nsh: $AUT, $DLM, $INI.
+; Uses global variables initialized by InitInstaller.nsh: $DLM, $AUT.
 
 Var SectionSelectionMode
 Var MultiSelectionMode
@@ -13,7 +13,6 @@ Var NextInstallButton
 
 !include ".\include\ConfigurationAccess.nsh"
 !include ".\include\LoopThroughValues.nsh"
-!include ".\external\GetSectionNames.nsh"
 !include "Sections.nsh"
 
 !define MISSING_TARGETS "missing"
@@ -37,7 +36,7 @@ Function InitComponents
 		${LoopThroughValues} "$AUT" "$DLM" "AutoSelect"
 		Return
 	ManualSelection:
-	${GetSectionNames} $INI "ManualSelect"
+	${LoopThroughIniSections} "ManualSelect"
 FunctionEnd
 
 Function AutoSelect ; $3 = INI section name

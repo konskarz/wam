@@ -5,6 +5,13 @@
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
+!include ".\external\GetSectionNames.nsh"
+
+!define LoopThroughIniSections '!insertmacro LoopThroughIniSections'
+
+!macro LoopThroughIniSections _FUNCTION
+	${GetSectionNames} "$INI" "${_FUNCTION}"
+!macroend
 
 !define ExpandEnvStrPlus '!insertmacro ExpandEnvStrPlus'
 
