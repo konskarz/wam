@@ -7,10 +7,11 @@
 
 !macro LoopThroughValues _VALUES _DELIMITER _FUNCTION
 	Push $0
+	Push `${_VALUES}`
+	Push `${_DELIMITER}`
 	GetFunctionAddress $0 ${_FUNCTION}
 	Push $0
-	Push `${_DELIMITER}`
-	Push `${_VALUES}`
+	Exch 2
 	Call LoopThroughValues
 	Pop $0
 !macroend
@@ -25,14 +26,19 @@ Function LoopThroughValues
 	Exch $2 ; _FUNCTION
 	Exch 2
 	Push $3 ; _VALUE
+	Push $4 ; _INDEX
+
+	StrCpy $4 1
 	Loop:
 		StrCmp "$0" "" Done
 		${WordFind} "$0" "$1" "+01" $3 ; value
 		${WordFind} "$0" "$1" "+02}*" $0 ; next value
 		Call $2
 		StrCmp $0 $3 Done
+		IntOp $4 $4 + 1
 		Goto Loop
 	Done:
+	Pop $4
 	Pop $3
 	Pop $2
 	Pop $1

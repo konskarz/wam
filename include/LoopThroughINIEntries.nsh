@@ -7,10 +7,11 @@
 
 !macro LoopThroughINIEntries _SECTION _PREFIX _FUNCTION
 	Push $0
+	Push `${_SECTION}`
+	Push `${_PREFIX}`
 	GetFunctionAddress $0 ${_FUNCTION}
 	Push $0
-	Push `${_PREFIX}`
-	Push `${_SECTION}`
+	Exch 2
 	Call LoopThroughINIEntries
 	Pop $0
 !macroend

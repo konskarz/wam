@@ -1,7 +1,7 @@
-; Uses global variables initialized by InitInstaller.nsh: $EXEROOT, $DOWNLOADS, $CommandLineParameters, $INI, $INIDIR.
-
 !ifndef CONFIGURATIONACCESS_INCLUDED
 !define CONFIGURATIONACCESS_INCLUDED
+
+; Uses global variables initialized by InitInstaller.nsh: $EXEROOT, $DOWNLOADS, $CommandLineParameters, $INI, $INIDIR.
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
