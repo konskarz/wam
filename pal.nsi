@@ -16,18 +16,18 @@ Function Install
 		Return
 	Call IsRunning
 	IfErrors NotRunning
-		Call ExecuteAndContinue
+		Call Execute
 		Return
 	NotRunning:
-	Call IsSimple
-	IfErrors NotSimple
+	Call IsFireAndForget
+	IfErrors NotFireAndForget
 		Call ProcessSetup
-		Call ExecuteAndContinue
+		Call Execute
 		Return
-	NotSimple:
+	NotFireAndForget:
 	Call ProcessBackup
 	Call ProcessSetup
 	Call ExecuteAndWait
-	Call ProcessRemove
+	Call ProcessTeardown
 	Call ProcessRestore
 FunctionEnd

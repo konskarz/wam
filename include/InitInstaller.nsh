@@ -91,12 +91,12 @@ Function DefineInstDir
 	${WordFind} "$INSTDIR" "[locate]" "E+1}" $R9
 	IfErrors Done
 		StrCpy $INSTDIR "${DEFAULTINSTDIR}"
-		${GetDrives} "ALL" "FindPath"
+		${GetDrives} "ALL" "FindInstDir"
 	Done:
 	Pop $R9
 FunctionEnd
 
-Function FindPath ; $9 = drive, $R9 = path
+Function FindInstDir ; $9 = drive, $R9 = path
 	IfFileExists "$9$R9" Found
 		Push $0
 		Return

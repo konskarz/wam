@@ -29,7 +29,7 @@ Function Install
 FunctionEnd
 
 Function ProcessInstall
-	Call ProcessSource
+	Call EnsureSource
 	IfErrors +2
 		Call ProcessTarget
 FunctionEnd

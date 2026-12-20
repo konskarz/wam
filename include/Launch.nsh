@@ -65,7 +65,7 @@ Function IsRunning
 	Pop $R0
 FunctionEnd
 
-Function IsSimple
+Function IsFireAndForget
 	Push $0
 	${ReadAndExpandIniEntry} "$SectionName" "lfl" $LocalFiles
 	${ReadAndExpandIniEntry} "$SectionName" "ldl" $LocalDirectories
@@ -78,7 +78,17 @@ Function IsSimple
 	Pop $0
 FunctionEnd
 
-Function ExecuteAndContinue
+Function ProcessSetup
+	${ReadAndExpandIniEntry} "$SectionName" "tmp" $TemporaryDirectory
+	IfErrors 0 +2
+		StrCpy $TemporaryDirectory "$TEMP\$SectionName"
+	${CopySettings} "$SettingsDirectory" "$TemporaryDirectory"
+	${FixSettings} "$SectionName"
+	${ImportSettings} "$SectionName"
+	${ExecuteIniCommand} "$SectionName" "pre"
+FunctionEnd
+
+Function Execute
 	StrCmp "$WorkingDirectory" "" +2
 		StrCpy $OUTDIR "$WorkingDirectory"
 	StrCmp "$CommandLineArguments" "" NoArguments
@@ -91,16 +101,6 @@ Function ExecuteAndContinue
 	ExecShell "" "$MainExecutablePath"
 	IfErrors 0 +2
 		Exec '"$MainExecutablePath"'
-FunctionEnd
-
-Function ProcessSetup
-	${ReadAndExpandIniEntry} "$SectionName" "tmp" $TemporaryDirectory
-	IfErrors 0 +2
-		StrCpy $TemporaryDirectory "$TEMP\$SectionName"
-	${CopySettings} "$SettingsDirectory" "$TemporaryDirectory"
-	${FixSettings} "$SectionName"
-	${ImportSettings} "$SectionName"
-	${ExecuteIniCommand} "$SectionName" "pre"
 FunctionEnd
 
 Function ProcessBackup
@@ -125,7 +125,7 @@ Function ExecuteAndWait
 	ExecShellWait "" "$MainExecutablePath"
 FunctionEnd
 
-Function ProcessRemove
+Function ProcessTeardown
 	${ExecuteIniCommand} "$SectionName" "pst"
 	IfFileExists "$TemporaryDirectory" 0 +2
 		RMDir /r "$TemporaryDirectory\"

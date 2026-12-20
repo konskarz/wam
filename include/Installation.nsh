@@ -19,7 +19,7 @@ FunctionEnd
 
 !addPluginDir ".\external\Inetc"
 
-Function ProcessSource
+Function EnsureSource
 	IfFileExists "$SourceFile" 0 +2
 		Return
 	Push $0
@@ -63,7 +63,7 @@ FunctionEnd
 Function UpdateSource
 	${DeleteAndRename} "$SourceFile" "$SourceFile.bak"
 	IfErrors Errors
-		Call ProcessSource
+		Call EnsureSource
 		IfErrors +2
 			Return ; preserve backup for rollback
 		IfFileExists "$SourceFile.bak" 0 Errors

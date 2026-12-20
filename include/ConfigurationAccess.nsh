@@ -63,8 +63,6 @@ FunctionEnd
 		Pop ${_RESULT}
 !macroend
 
-!define IsOption '!insertmacro IsOption'
-
 Function ReadOption
 	Exch $0
 	${GetOptionsS} "$CMD" "$0" $0
@@ -75,6 +73,8 @@ Function ReadOption
 	Pop $0
 	SetErrors
 FunctionEnd
+
+!define IsOption '!insertmacro IsOption'
 
 !macro IsOption _OPTION
     Push $0
