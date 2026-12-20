@@ -66,11 +66,10 @@ Function GetReplacement ; $2=FUNCTION, $4=SEARCH_TEXT, $5=REPLACEMENT
 FunctionEnd
 
 Function FixSeparator ; $5=REPLACEMENT, $6=FILE_SEPARATOR
-	StrCmp "$6" "\\" Fix
-		StrCmp "$6" "/" Fix
-			Return
-	Fix:
-	${WordReplace} "$5" "\" "$6" "+" "$5"
+	StrCmp "$6" "" Done
+		StrCmp "$6" "\" Done
+			${WordReplace} "$5" "\" "$6" "+" "$5"
+	Done:
 FunctionEnd
 
 !endif
