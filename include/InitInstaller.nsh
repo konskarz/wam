@@ -20,10 +20,10 @@ SubCaption 4 " "
 ComponentText "$INSTDIR" "" "Applications:"
 ShowInstDetails show
 
-Var CommandLineParameters
 Var EXEROOT
 Var INIDIR
 Var DOWNLOADS
+Var CMD ; command line parameters
 Var INI ; installer configuration file
 Var DLM ; delimiter for lists of items
 Var AUT ; sections to process automatically
@@ -34,14 +34,14 @@ Var AUT ; sections to process automatically
 !include ".\include\ConfigurationAccess.nsh"
 
 Function InitInstaller
-	${GetParameters} $CommandLineParameters
+	${GetParameters} $CMD
 	Call HandleElevation
 	${GetRoot} "$EXEDIR" $EXEROOT
 	StrCpy $INIDIR "$EXEDIR"
 	GetKnownFolderPath $DOWNLOADS ${FOLDERID_Downloads}
 	IfErrors 0 +2
 		StrCpy $DOWNLOADS "$DOCUMENTS\Downloads"
-	${ExpandEnvStrPlus} "$CommandLineParameters" $CommandLineParameters
+	${ExpandEnvStrPlus} "$CMD" $CMD
 	Call DefineIni
 	${GetParent} "$INI" $INIDIR
 	Call DefineInstDir
@@ -59,7 +59,7 @@ Function HandleElevation
 	StrCpy $0 ""
 	${IsOption} "/E"
 	IfErrors Done
-		StrCpy $0 "$CommandLineParameters "
+		StrCpy $0 "$CMD "
 		${WordReplace} "$0" "/E " "" "+" $0
 		StrCmp "$INSTDIR" "${DEFAULTINSTDIR}" +2
 			StrCpy $0 "$0 /D=$INSTDIR"

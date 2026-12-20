@@ -22,8 +22,8 @@ FunctionEnd
 Function ProcessSource
 	IfFileExists "$SourceFile" 0 +2
 		Return
-	Push $0 ; directory/header/status
-	Push $1 ; download url
+	Push $0
+	Push $1
 	${ReadINIEntry} "$SectionName" "url" $1
 	IfErrors Errors
 		${GetParent} "$SourceFile" $0
@@ -55,14 +55,14 @@ FunctionEnd
 
 !macro DeleteAndRename _SOURCE _DESTINATION
 	IfFileExists "${_DESTINATION}" 0 +2
-		Delete "${_DESTINATION}" ; existing (possibly corrupted) destination file
+		Delete "${_DESTINATION}"
 	IfFileExists "${_SOURCE}" 0 +2
 		Rename "${_SOURCE}" "${_DESTINATION}"
 !macroend
 
 Function UpdateSource
 	${DeleteAndRename} "$SourceFile" "$SourceFile.bak"
-	IfErrors Errors ; old source file is still in use
+	IfErrors Errors
 		Call ProcessSource
 		IfErrors +2
 			Return ; preserve backup for rollback
@@ -81,7 +81,7 @@ Function ProcessTarget
 FunctionEnd
 
 Function Process7ZA
-	Push $0 ; directory/status
+	Push $0
 	${ReadAndExpandINIEntry} "$SectionName" "7za" $0
 	IfErrors Done
 		InitPluginsDir
@@ -97,7 +97,7 @@ Function Process7ZA
 FunctionEnd
 
 Function ProcessMSI
-	Push $0 ; directory/status
+	Push $0
 	${ReadAndExpandINIEntry} "$SectionName" "msi" $0
 	IfErrors Done
 		nsExec::ExecToLog '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
@@ -110,8 +110,8 @@ Function ProcessMSI
 FunctionEnd
 
 Function ProcessRename
-	Push $0 ; parent item
-	Push $1 ; item to rename
+	Push $0
+	Push $1
 	${ReadAndExpandINIEntry} "$SectionName" "ren" $1
 	IfErrors Done
 		IfFileExists "$1" 0 Done
@@ -149,7 +149,7 @@ Function ProcessCleanup
 FunctionEnd
 
 Function UpdateTarget
-	Push $0 ; directory or file to update
+	Push $0
 	${ReadAndExpandINIEntry} "$SectionName" "upd" $0
 	IfErrors 0 UpdateSpecified
 		Pop $0

@@ -1,7 +1,7 @@
 !ifndef CONFIGURATIONACCESS_INCLUDED
 !define CONFIGURATIONACCESS_INCLUDED
 
-; Uses global variables initialized by InitInstaller.nsh: $EXEROOT, $DOWNLOADS, $CommandLineParameters, $INI, $INIDIR.
+; Uses global variables initialized by InitInstaller.nsh: $EXEROOT, $INIDIR, $DOWNLOADS, $CMD, $INI.
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -60,7 +60,7 @@ FunctionEnd
 
 Function ReadOption
 	Exch $0
-	${GetOptionsS} "$CommandLineParameters" "$0" $0
+	${GetOptionsS} "$CMD" "$0" $0
 	IfErrors Done
 		Exch $0
 		Return
@@ -71,7 +71,7 @@ FunctionEnd
 
 !macro IsOption _OPTION
     Push $0
-    ${GetOptionsS} "$CommandLineParameters " "${_OPTION} " $0
+    ${GetOptionsS} "$CMD " "${_OPTION} " $0
     Pop $0
 !macroend
 
