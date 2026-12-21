@@ -82,9 +82,9 @@ Function ProcessSetup
 	${ReadAndExpandIniEntry} "$SectionName" "tmp" $TemporaryDirectory
 	IfErrors 0 +2
 		StrCpy $TemporaryDirectory "$TEMP\$SectionName"
-	${CopySettings} "$SettingsDirectory" "$TemporaryDirectory"
-	${FixSettings} "$SectionName"
-	${ImportSettings} "$SectionName"
+	${DeployFiles} "$SettingsDirectory" "$TemporaryDirectory"
+	${ModifyFiles} "$SectionName"
+	${ModifyRegistry} "$SectionName"
 	${ExecuteIniCommand} "$SectionName" "pre"
 FunctionEnd
 

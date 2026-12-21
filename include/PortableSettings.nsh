@@ -11,15 +11,15 @@
 !include ".\include\FixPath.nsh"
 !include ".\include\ExecuteToLog.nsh"
 
-!define CopySettings '!insertmacro CopySettings'
+!define DeployFiles '!insertmacro DeployFiles'
 
-!macro CopySettings _SOURCE _DESTINATION
+!macro DeployFiles _SOURCE _DESTINATION
 	Push `${_SOURCE}`
 	Push `${_DESTINATION}`
-	Call CopySettings
+	Call DeployFiles
 !macroend
 
-Function CopySettings
+Function DeployFiles
 	Exch $0 ; _DESTINATION
 	Exch
 	Exch $1 ; _SOURCE
@@ -30,25 +30,25 @@ Function CopySettings
 			IfFileExists "$1" 0 Done
 				CreateDirectory "$0"
 				CopyFiles /SILENT "$1\*.*" "$0"
-				${Locate} "$0" "/L=F" "FixFileAttr"
+				${Locate} "$0" "/L=F" "ResetFileAttributes"
 	Done:
 	Pop $0
 	Pop $1
 FunctionEnd
 
-Function FixFileAttr ; $R9 = file
+Function ResetFileAttributes ; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
 
-!define FixSettings '!insertmacro FixSettings'
+!define ModifyFiles '!insertmacro ModifyFiles'
 
-!macro FixSettings _SECTION
+!macro ModifyFiles _SECTION
 	Push `${_SECTION}`
-	Call FixSettings
+	Call ModifyFiles
 !macroend
 
-Function FixSettings
+Function ModifyFiles
 	Exch $0 ; _SECTION
 	${LoopThroughINIEntries} "$0" "fp" "FixPathEntry"
 	newtextreplace::_Unload
@@ -59,14 +59,14 @@ Function FixPathEntry ; $3 = ENTRY, $4 = INDEX
 	${FixPath} "$3" "$DLM" "ExpandEnvStrPlus"
 FunctionEnd
 
-!define ImportSettings '!insertmacro ImportSettings'
+!define ModifyRegistry '!insertmacro ModifyRegistry'
 
-!macro ImportSettings _SECTION
+!macro ModifyRegistry _SECTION
 	Push `${_SECTION}`
-	Call ImportSettings
+	Call ModifyRegistry
 !macroend
 
-Function ImportSettings
+Function ModifyRegistry
 	Exch $0 ; _SECTION
 	Push $1 ; REGISTRY_FILE
 	${ReadAndExpandIniEntry} "$0" "psr" $1
