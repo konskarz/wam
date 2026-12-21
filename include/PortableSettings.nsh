@@ -56,7 +56,6 @@ Function FixSettings
 FunctionEnd
 
 Function FixPathEntry ; $3 = ENTRY, $4 = INDEX
-	DetailPrint "Fix Path $4: $3"
 	${FixPath} "$3" "$DLM" "ExpandEnvStrPlus"
 FunctionEnd
 

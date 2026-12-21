@@ -5,6 +5,7 @@ Var SourceFile
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
 !include ".\include\LoopThroughINIEntries.nsh"
+!include ".\include\ExecuteToLog.nsh"
 
 Function InitInstall
 	Pop $SectionName ; sectionindex
@@ -128,13 +129,8 @@ FunctionEnd
 
 Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
 	${ExpandEnvStrPlus} "$3" $3
-	DetailPrint "Execute $4: $3"
-	nsExec::ExecToLog '$3'
-	Pop $3
-	StrCmp $3 0 Done
-		DetailPrint "Status: $3"
-		SetErrors
-	Done:
+	Push "$3"
+	Call ExecuteToLog
 FunctionEnd
 
 Function ProcessCleanup
