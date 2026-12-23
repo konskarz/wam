@@ -1,8 +1,9 @@
-; Uses global variables initialized by InitInstaller.nsh: $EXENAME, $DELIMITER, $AUTO.
+; Uses global variables initialized by InitInstaller.nsh: $EXENAME, $DELIMITER.
 
 Var SectionSelectionMode
 Var MultiSelectionMode
 Var CurrentSectionIndex
+Var AutoRun
 Var IniSectionName
 Var ExistingTargetSectionFlags
 Var SelectableSectionIndices
@@ -31,9 +32,12 @@ Var NextInstallButton
 !macroend
 
 Function InitComponents
-	StrCmp "$AUTO" "" ManualSelection
+	${ReadINIEntry} "$EXENAME" "auto" $AutoRun
+	ClearErrors
+	${ReadOption} "/A=" $AutoRun
+	StrCmp "$AutoRun" "" ManualSelection
 		SetAutoClose true
-		${LoopThroughValues} "$AUTO" "$DELIMITER" "AutoSelect"
+		${LoopThroughValues} "$AutoRun" "$DELIMITER" "AutoSelect"
 		Return
 	ManualSelection:
 	${LoopThroughIniSections} "ManualSelect"
@@ -131,7 +135,7 @@ Page components componentsPre componentsShow
 
 Page instfiles
 Function componentsPre
-	StrCmp "$AUTO" "" +2
+	StrCmp "$AutoRun" "" +2
 		Abort
 	Pop $0
 FunctionEnd

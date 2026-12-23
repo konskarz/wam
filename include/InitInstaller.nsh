@@ -32,7 +32,6 @@ Var INIDIR
 Var DOWNLOADS
 Var INI
 Var DELIMITER
-Var AUTO
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -55,9 +54,6 @@ Function InitInstaller
 	${ReadINIEntry} "$EXENAME" "delimiter" $DELIMITER
 	IfErrors 0 +2
 		StrCpy $DELIMITER ";"
-	${ReadINIEntry} "$EXENAME" "auto" $AUTO
-	ClearErrors
-	${ReadOption} "/A=" $AUTO
 	${ReadAndExpandIniEntry} "$EXENAME" "title" $Title
 	IfErrors 0 +2
 		StrCpy $Title "${INSTTITLE}"
