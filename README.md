@@ -28,7 +28,7 @@ WAM is an INI-driven NSIS toolkit for building portable workflows, automating ap
 - Supports batch processing via INI sections.
 - Supports multi-select app lists.
 - Can replace program directories/files, skipping any that are not missing.
-- Uses 7za.exe from 7-Zip (GNU LGPL): [7-zip.org](https://www.7-zip.org/).
+- Uses 7z.exe and 7z.dll from 7-Zip (GNU LGPL): [7-zip.org](https://www.7-zip.org/).
 
 ### PAL
 

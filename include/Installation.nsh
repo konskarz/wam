@@ -74,7 +74,7 @@ Function UpdateSource
 FunctionEnd
 
 Function ProcessTarget
-	Call Process7ZA
+	Call Process7Z
 	Call ProcessMSI
 	Call ProcessTAR
 	Call ProcessRename
@@ -82,14 +82,16 @@ Function ProcessTarget
 	Call ProcessCleanup
 FunctionEnd
 
-Function Process7ZA
+Function Process7Z
 	Push $0
-	${ReadAndExpandINIEntry} "$SectionName" "7za" $0
+	${ReadAndExpandINIEntry} "$SectionName" "7zz" $0
 	IfErrors Done
 		InitPluginsDir
-		IfFileExists "$PLUGINSDIR\7za.exe" +2
-			File /oname=$PLUGINSDIR\7za.exe ".\external\7za\7za.exe"
-		nsExec::ExecToLog '"$PLUGINSDIR\7za.exe" x "$SourceFile" -o"$0" -y'
+		IfFileExists "$PLUGINSDIR\7z.exe" Ready
+			File /oname=$PLUGINSDIR\7z.dll ".\external\7z\7z.dll"
+			File /oname=$PLUGINSDIR\7z.exe ".\external\7z\7z.exe"
+		Ready:
+		nsExec::ExecToLog '"$PLUGINSDIR\7z.exe" x "$SourceFile" -o"$0" -y'
 		Pop $0
 		StrCmp $0 "0" Done
 			DetailPrint "Status: $0"
