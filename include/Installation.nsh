@@ -76,6 +76,7 @@ FunctionEnd
 Function ProcessTarget
 	Call Process7ZA
 	Call ProcessMSI
+	Call ProcessTAR
 	Call ProcessRename
 	Call ProcessExecute
 	Call ProcessCleanup
@@ -108,6 +109,20 @@ Function ProcessMSI
 			SetErrors
 	Done:
 	Pop $0
+FunctionEnd
+
+Function ProcessTAR
+    Push $0
+    ${ReadAndExpandINIEntry} "$SectionName" "tar" $0
+    IfErrors Done
+        CreateDirectory "$0"
+        nsExec::ExecToLog '"$SYSDIR\tar.exe" -xf "$SourceFile" -C "$0"'
+        Pop $0
+        StrCmp $0 "0" Done
+            DetailPrint "Status: $0"
+            SetErrors
+    Done:
+    Pop $0
 FunctionEnd
 
 Function ProcessRename
