@@ -3,7 +3,9 @@
 Var SectionSelectionMode
 Var MultiSelectionMode
 Var CurrentSectionIndex
+Var SelectedSectionIndex
 Var AutoRun
+Var PreSelect
 Var IniSectionName
 Var ExistingTargetSectionFlags
 Var SelectableSectionIndices
@@ -28,13 +30,16 @@ Var NextInstallButton
 	StrCpy $SectionSelectionMode ${_SectionSelectionMode}
 	StrCpy $MultiSelectionMode ${_MultiSelectionMode}
 	StrCpy $CurrentSectionIndex 0
+	StrCpy $SelectedSectionIndex -1
 	Call InitComponents
 !macroend
 
 Function InitComponents
-	${ReadINIEntry} "$EXENAME" "auto" $AutoRun
+	${ReadINIEntry} "$EXENAME" "autorun" $AutoRun
+	${ReadINIEntry} "$EXENAME" "preselect" $PreSelect
 	ClearErrors
 	${ReadOption} "/A=" $AutoRun
+	${ReadOption} "/P=" $PreSelect
 	StrCmp "$AutoRun" "" ManualSelection
 		SetAutoClose true
 		${LoopThroughValues} "$AutoRun" "$DELIMITER" "AutoSelect"
@@ -48,7 +53,7 @@ Function AutoSelect ; $3 = INI section name
 	Call AutoFlags
 	Call InitSection
 	StrCmp "$MultiSelectionMode" "${MULTIPLE_SELECTION}" MultipleSelection
-		StrCpy $0 $3 ; override $0 used by LoopThroughValues to stop loop
+		StrCpy $0 $3 ; stop LoopThroughValues
 		Return
 	MultipleSelection:
 	IntOp $CurrentSectionIndex $CurrentSectionIndex + 1
@@ -58,29 +63,14 @@ Function ManualSelect ; $9 = INI section name
 	StrCpy $IniSectionName "$9"
 	StrCmp "$IniSectionName" "$EXENAME" Done
 		Call ManualFlags
+		StrCmp "$PreSelect" "" NoPreSelect
+			${LoopThroughValues} "$PreSelect" "$DELIMITER" "PreSelectSection"
+		NoPreSelect:
 		Call InitSection
 		Call CheckSelectable
 	Done:
 	IntOp $CurrentSectionIndex $CurrentSectionIndex + 1
 	Push $0
-FunctionEnd
-
-Function InitSection
-	; Section text must match INI section name for automatic and manual selection.
-	SectionSetText $CurrentSectionIndex "$IniSectionName"
-	StrCmp "$SectionSelectionMode" "${SKIP_TARGET_CHECK}" 0 +2
-		Return
-	Call SetExistingTargetFlags
-FunctionEnd
-
-Function SetExistingTargetFlags
-	Push $0
-	${ReadAndExpandIniEntry} "$IniSectionName" "trg" $0
-	IfErrors Done
-		IfFileExists "$0" 0 Done
-			SectionSetFlags $CurrentSectionIndex $ExistingTargetSectionFlags
-	Done:
-	Pop $0
 FunctionEnd
 
 Function AutoFlags
@@ -114,12 +104,42 @@ Function ManualFlags
 	Done:
 FunctionEnd
 
+Function InitSection
+	; Section text must match INI section name for automatic and manual selection.
+	SectionSetText $CurrentSectionIndex "$IniSectionName"
+	StrCmp "$SectionSelectionMode" "${SKIP_TARGET_CHECK}" 0 +2
+		Return
+	Push $0
+	${ReadAndExpandIniEntry} "$IniSectionName" "trg" $0
+	IfErrors Done
+		IfFileExists "$0" 0 Done
+			SectionSetFlags $CurrentSectionIndex $ExistingTargetSectionFlags
+	Done:
+	Pop $0
+FunctionEnd
+
+Function PreSelectSection ; $3 = INI section name
+	StrCmp "$3" "$IniSectionName" Match
+		StrCmp "$MultiSelectionMode" "${MULTIPLE_SELECTION}" +2
+			StrCpy $0 "$3" ; stop LoopThroughValues
+		Return
+	Match:
+	Call AutoFlags
+	StrCpy $0 "$3" ; stop LoopThroughValues
+FunctionEnd
+
 Function CheckSelectable
 	Push $0
-	SectionGetFlags $CurrentSectionIndex $0
-	IntOp $0 $0 & ${SF_RO}
-	StrCmp $0 ${SF_RO} +2
+	Push $1
+	SectionGetFlags $CurrentSectionIndex $1
+	IntOp $0 $1 & ${SF_RO}
+	StrCmp $0 ${SF_RO} Done
+		IntOp $0 $1 & ${SF_SELECTED}
+		StrCmp $0 ${SF_SELECTED} 0 +2
+			StrCpy $SelectedSectionIndex $CurrentSectionIndex
 		Call AppendSelectable
+	Done:
+	Pop $1
 	Pop $0
 FunctionEnd
 
@@ -142,7 +162,8 @@ FunctionEnd
 
 Function componentsShow
 	GetDlgItem $NextInstallButton $HWNDPARENT 1
-	EnableWindow $NextInstallButton 0
+	StrCmp $SelectedSectionIndex -1 0 +2
+		EnableWindow $NextInstallButton 0
 FunctionEnd
 
 Function .onSelChange
@@ -154,21 +175,21 @@ Function .onSelChange
 FunctionEnd
 
 Function SingleSelectionChanged
-	StrCmp $0 $CurrentSectionIndex NoSelection
-		StrCmp $CurrentSectionIndex -1 +2
-			SectionSetFlags $CurrentSectionIndex 0
-		StrCpy $CurrentSectionIndex $0
+	StrCmp $0 $SelectedSectionIndex NoSelection
+		StrCmp $SelectedSectionIndex -1 +2
+			SectionSetFlags $SelectedSectionIndex 0
+		StrCpy $SelectedSectionIndex $0
 		EnableWindow $NextInstallButton 1
 		Return
 	NoSelection:
-	StrCpy $CurrentSectionIndex -1
+	StrCpy $SelectedSectionIndex -1
 	EnableWindow $NextInstallButton 0
 FunctionEnd
 
 Function MultipleSelectionChanged
-	StrCpy $CurrentSectionIndex -1
+	StrCpy $SelectedSectionIndex -1
 	${LoopThroughValues} "$SelectableSectionIndices" "$DELIMITER" "FindSelectedSection"
-	StrCmp $CurrentSectionIndex -1 NoSelection
+	StrCmp $SelectedSectionIndex -1 NoSelection
 		EnableWindow $NextInstallButton 1
 		Return
 	NoSelection:
@@ -176,13 +197,13 @@ Function MultipleSelectionChanged
 FunctionEnd
 
 Function FindSelectedSection
-	Push $0 ; section_flags
+	Push $0
 	SectionGetFlags $3 $0
 	StrCmp $0 ${SF_SELECTED} Found
-		Pop $0 ; restore $0 used by LoopThroughValues
+		Pop $0
 		Return
 	Found:
-	StrCpy $CurrentSectionIndex "$3"
-	Pop $0 ; restore $0 used by LoopThroughValues
-	StrCpy $0 "$3" ; override it to stop loop
+	StrCpy $SelectedSectionIndex "$3"
+	Pop $0
+	StrCpy $0 "$3" ; stop LoopThroughValues
 FunctionEnd
