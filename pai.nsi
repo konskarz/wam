@@ -1,5 +1,7 @@
 !define INSTNAME "pai"
-!define INSTDESC "Portable Applications Installer"
+!define INSTTITLE "Portable Applications Installer"
+!define INSTINTRO "$INSTDIR"
+!define INSTINFO "Applications:"
 
 !include ".\include\InitInstaller.nsh"
 !include ".\include\ConfigurationAccess.nsh"

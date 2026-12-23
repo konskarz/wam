@@ -7,26 +7,32 @@ SetOverwrite ifnewer
 RequestExecutionLevel user
 InstallDir "${DEFAULTINSTDIR}"
 
-Caption "${INSTDESC}"
-WindowIcon off
-SpaceTexts none
-BrandingText " "
-
 SubCaption 0 " "
 SubCaption 1 " "
 SubCaption 2 " "
 SubCaption 3 " "
 SubCaption 4 " "
-ComponentText "$INSTDIR" "" "Applications:"
 ShowInstDetails show
+WindowIcon off
+SpaceTexts none
 
+Var Title
+Var Intro
+Var Info
+Var Brand
+
+Caption "$Title"
+ComponentText "$Intro" "" "$Info"
+BrandingText "$Brand"
+
+Var CMD
+Var EXENAME
 Var EXEROOT
 Var INIDIR
 Var DOWNLOADS
-Var CMD ; command line parameters
-Var INI ; installer configuration file
-Var DLM ; delimiter for lists of items
-Var AUT ; sections to process automatically
+Var INI
+Var DELIMITER
+Var AUTO
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -36,6 +42,7 @@ Var AUT ; sections to process automatically
 Function InitInstaller
 	${GetParameters} $CMD
 	Call HandleElevation
+	${GetBaseName} "$EXEFILE" $EXENAME
 	${GetRoot} "$EXEDIR" $EXEROOT
 	StrCpy $INIDIR "$EXEDIR"
 	GetKnownFolderPath $DOWNLOADS ${FOLDERID_Downloads}
@@ -45,13 +52,24 @@ Function InitInstaller
 	Call DefineIni
 	${GetParent} "$INI" $INIDIR
 	Call DefineInstDir
-	${ReadINIEntry} "${INSTNAME}" "dlm" $DLM
-	${ReadINIEntry} "${INSTNAME}" "aut" $AUT
+	${ReadINIEntry} "$EXENAME" "delimiter" $DELIMITER
+	IfErrors 0 +2
+		StrCpy $DELIMITER ";"
+	${ReadINIEntry} "$EXENAME" "auto" $AUTO
 	ClearErrors
-	${ReadOption} "/dlm=" $DLM
-	${ReadOption} "/A=" $AUT
-	StrCmp "$DLM" "" 0 +2
-		StrCpy $DLM ";"
+	${ReadOption} "/A=" $AUTO
+	${ReadAndExpandIniEntry} "$EXENAME" "title" $Title
+	IfErrors 0 +2
+		StrCpy $Title "${INSTTITLE}"
+	${ReadAndExpandIniEntry} "$EXENAME" "intro" $Intro
+	IfErrors 0 +2
+		StrCpy $Intro "${INSTINTRO}"
+	${ReadAndExpandIniEntry} "$EXENAME" "info" $Info
+	IfErrors 0 +2
+		StrCpy $Info "${INSTINFO}"
+	${ReadAndExpandIniEntry} "$EXENAME" "brand" $Brand
+	IfErrors 0 +2
+		StrCpy $Brand "Nullsoft Install System ${NSIS_VERSION}"
 FunctionEnd
 
 Function HandleElevation
@@ -72,17 +90,17 @@ FunctionEnd
 Function DefineIni
 	${ReadOption} "/C=" $INI
 	IfFileExists "$INI" Done
-		StrCpy $INI "$INIDIR\${INSTNAME}.ini"
+		StrCpy $INI "$INIDIR\$EXENAME.ini"
 		IfFileExists "$INI" Done
 			SetOutPath $INIDIR
-			File "resources\${INSTNAME}.ini"
+			File "/oname=$INI" "resources\${INSTNAME}.ini"
 	Done:
 FunctionEnd
 
 Function DefineInstDir
 	StrCmp "$INSTDIR" "${DEFAULTINSTDIR}" +2
 		Return ; modified with /D=path switch
-	${ReadAndExpandINIEntry} "${INSTNAME}" "dir" $INSTDIR
+	${ReadAndExpandINIEntry} "$EXENAME" "instdir" $INSTDIR
 	IfErrors 0 Defined
 		StrCpy $INSTDIR "${DEFAULTINSTDIR}"
 		Return
@@ -91,12 +109,12 @@ Function DefineInstDir
 	${WordFind} "$INSTDIR" "[locate]" "E+1}" $R9
 	IfErrors Done
 		StrCpy $INSTDIR "${DEFAULTINSTDIR}"
-		${GetDrives} "ALL" "FindInstDir"
+		${GetDrives} "ALL" "ResolveInstDir"
 	Done:
 	Pop $R9
 FunctionEnd
 
-Function FindInstDir ; $9 = drive, $R9 = path
+Function ResolveInstDir ; $9 = drive, $R9 = path
 	IfFileExists "$9$R9" Found
 		Push $0
 		Return

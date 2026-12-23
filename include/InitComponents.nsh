@@ -1,4 +1,4 @@
-; Uses global variables initialized by InitInstaller.nsh: $DLM, $AUT.
+; Uses global variables initialized by InitInstaller.nsh: $EXENAME, $DELIMITER, $AUTO.
 
 Var SectionSelectionMode
 Var MultiSelectionMode
@@ -31,9 +31,9 @@ Var NextInstallButton
 !macroend
 
 Function InitComponents
-	StrCmp "$AUT" "" ManualSelection
+	StrCmp "$AUTO" "" ManualSelection
 		SetAutoClose true
-		${LoopThroughValues} "$AUT" "$DLM" "AutoSelect"
+		${LoopThroughValues} "$AUTO" "$DELIMITER" "AutoSelect"
 		Return
 	ManualSelection:
 	${LoopThroughIniSections} "ManualSelect"
@@ -52,7 +52,7 @@ FunctionEnd
 
 Function ManualSelect ; $9 = INI section name
 	StrCpy $IniSectionName "$9"
-	StrCmp "$IniSectionName" "${INSTNAME}" Done
+	StrCmp "$IniSectionName" "$EXENAME" Done
 		Call ManualFlags
 		Call InitSection
 		Call CheckSelectable
@@ -121,7 +121,7 @@ FunctionEnd
 
 Function AppendSelectable
 	StrCmp "$SelectableSectionIndices" "" Empty
-		StrCpy $SelectableSectionIndices "$SelectableSectionIndices$DLM$CurrentSectionIndex"
+		StrCpy $SelectableSectionIndices "$SelectableSectionIndices$DELIMITER$CurrentSectionIndex"
 		Return
 	Empty:
 	StrCpy $SelectableSectionIndices "$CurrentSectionIndex"
@@ -131,7 +131,7 @@ Page components componentsPre componentsShow
 
 Page instfiles
 Function componentsPre
-	StrCmp "$AUT" "" +2
+	StrCmp "$AUTO" "" +2
 		Abort
 	Pop $0
 FunctionEnd
@@ -163,7 +163,7 @@ FunctionEnd
 
 Function MultipleSelectionChanged
 	StrCpy $CurrentSectionIndex -1
-	${LoopThroughValues} "$SelectableSectionIndices" "$DLM" "FindSelectedSection"
+	${LoopThroughValues} "$SelectableSectionIndices" "$DELIMITER" "FindSelectedSection"
 	StrCmp $CurrentSectionIndex -1 NoSelection
 		EnableWindow $NextInstallButton 1
 		Return

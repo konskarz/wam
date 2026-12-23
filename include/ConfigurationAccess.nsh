@@ -1,7 +1,7 @@
 !ifndef CONFIGURATIONACCESS_INCLUDED
 !define CONFIGURATIONACCESS_INCLUDED
 
-; Uses global variables initialized by InitInstaller.nsh: $EXEROOT, $INIDIR, $DOWNLOADS, $CMD, $INI.
+; Uses global variables initialized by InitInstaller.nsh: $EXENAME, $EXEROOT, $INIDIR, $DOWNLOADS, $CMD, $INI.
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -24,6 +24,7 @@
 Function ExpandEnvStrPlus
 	Exch $0
 	StrCmp $0 "" Done
+		${WordReplace} "$0" "%EXENAME%" "$EXENAME" "+" $0
 		${WordReplace} "$0" "%EXEDIR%" "$EXEDIR" "+" $0
 		${WordReplace} "$0" "%EXEROOT%" "$EXEROOT" "+" $0
 		${WordReplace} "$0" "%INIDIR%" "$INIDIR" "+" $0

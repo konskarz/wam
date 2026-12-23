@@ -1,5 +1,7 @@
 !define INSTNAME "pal"
-!define INSTDESC "Portable Applications Launcher"
+!define INSTTITLE "Portable Applications Launcher"
+!define INSTINTRO "$INSTDIR"
+!define INSTINFO "Applications:"
 
 !include ".\include\InitInstaller.nsh"
 !include ".\include\InitComponents.nsh"

@@ -1,4 +1,4 @@
-; Uses global variable initialized by InitInstaller.nsh: $DLM.
+; Uses global variable initialized by InitInstaller.nsh: $DELIMITER.
 
 Var SectionName
 Var MainExecutablePath
@@ -44,7 +44,7 @@ Function InitLaunch
 	NoAdditionalPath:
 	${ReadAndExpandIniEntry} "$SectionName" "env" $0
 	IfErrors NoEnvironmentVariables
-		${LoopThroughValues} "$0" "$DLM" "SetEnv"
+		${LoopThroughValues} "$0" "$DELIMITER" "SetEnv"
 	NoEnvironmentVariables:
 	${ReadAndExpandIniEntry} "$SectionName" "cwd" $WorkingDirectory
 	ClearErrors
@@ -105,13 +105,13 @@ FunctionEnd
 
 Function ProcessBackup
 	StrCmp "$LocalRegistryKeys" "" NoLocalRegistryKeys
-		${LoopThroughValues} "$LocalRegistryKeys" "$DLM" "BackupReg"
+		${LoopThroughValues} "$LocalRegistryKeys" "$DELIMITER" "BackupReg"
 	NoLocalRegistryKeys:
 	StrCmp "$LocalFiles" "" NoLocalFiles
-		${LoopThroughValues} "$LocalFiles" "$DLM" "BackupFile"
+		${LoopThroughValues} "$LocalFiles" "$DELIMITER" "BackupFile"
 	NoLocalFiles:
 	StrCmp "$LocalDirectories" "" NoLocalDirectories
-		${LoopThroughValues} "$LocalDirectories" "$DLM" "BackupDir"
+		${LoopThroughValues} "$LocalDirectories" "$DELIMITER" "BackupDir"
 	NoLocalDirectories:
 FunctionEnd
 
@@ -133,12 +133,12 @@ FunctionEnd
 
 Function ProcessRestore
 	StrCmp "$LocalDirectories" "" NoLocalDirectories
-		${LoopThroughValues} "$LocalDirectories" "$DLM" "RestoreDir"
+		${LoopThroughValues} "$LocalDirectories" "$DELIMITER" "RestoreDir"
 	NoLocalDirectories:
 	StrCmp "$LocalFiles" "" NoLocalFiles
-		${LoopThroughValues} "$LocalFiles" "$DLM" "RestoreFile"
+		${LoopThroughValues} "$LocalFiles" "$DELIMITER" "RestoreFile"
 	NoLocalFiles:
 	StrCmp "$LocalRegistryKeys" "" NoLocalRegistryKeys
-		${LoopThroughValues} "$LocalRegistryKeys" "$DLM" "RestoreReg"
+		${LoopThroughValues} "$LocalRegistryKeys" "$DELIMITER" "RestoreReg"
 	NoLocalRegistryKeys:
 FunctionEnd

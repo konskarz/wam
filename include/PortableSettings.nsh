@@ -1,7 +1,7 @@
 ﻿!ifndef PORTABLESETTINGS_INCLUDED
 !define PORTABLESETTINGS_INCLUDED
 
-; Uses global variable initialized by InitInstaller.nsh: $DLM.
+; Uses global variable initialized by InitInstaller.nsh: $DELIMITER.
 
 !addPluginDir ".\external\NewTextReplace"
 
@@ -56,7 +56,7 @@ Function ModifyFiles
 FunctionEnd
 
 Function FixPathEntry ; $3 = ENTRY, $4 = INDEX
-	${FixPath} "$3" "$DLM" "ExpandEnvStrPlus"
+	${FixPath} "$3" "$DELIMITER" "ExpandEnvStrPlus"
 FunctionEnd
 
 !define ModifyRegistry '!insertmacro ModifyRegistry'
