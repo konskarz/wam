@@ -1,14 +1,8 @@
 ﻿!ifndef PORTABLESETTINGS_INCLUDED
 !define PORTABLESETTINGS_INCLUDED
 
-; Uses global variable initialized by InitInstaller.nsh: $DELIMITER.
-
-!addPluginDir ".\external\NewTextReplace"
-
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
-!include ".\include\LoopThroughINIEntries.nsh"
-!include ".\include\FixPath.nsh"
 !include ".\include\ExecuteToLog.nsh"
 
 !define DeployFiles '!insertmacro DeployFiles'
@@ -39,24 +33,6 @@ FunctionEnd
 Function ResetFileAttributes ; $R9 = file
 	SetFileAttributes $R9 0
 	Push $0
-FunctionEnd
-
-!define ModifyFiles '!insertmacro ModifyFiles'
-
-!macro ModifyFiles _SECTION
-	Push `${_SECTION}`
-	Call ModifyFiles
-!macroend
-
-Function ModifyFiles
-	Exch $0 ; _SECTION
-	${LoopThroughINIEntries} "$0" "fp" "FixPathEntry"
-	newtextreplace::_Unload
-	Pop $0
-FunctionEnd
-
-Function FixPathEntry ; $3 = ENTRY, $4 = INDEX
-	${FixPath} "$3" "$DELIMITER" "ExpandEnvStrPlus"
 FunctionEnd
 
 !define ModifyRegistry '!insertmacro ModifyRegistry'

@@ -6,6 +6,7 @@ Var SourceFile
 !include ".\include\ConfigurationAccess.nsh"
 !include ".\include\LoopThroughINIEntries.nsh"
 !include ".\include\ExecuteToLog.nsh"
+!include ".\include\FixPathINIEntries.nsh"
 
 Function InitInstall
 	Pop $SectionName ; sectionindex
@@ -122,6 +123,7 @@ Function ProcessTarget
 	Call ProcessTAR
 	Call ProcessRename
 	Call ProcessExecute
+	${FixPathINIEntries} "$SectionName"
 	Call ProcessCleanup
 FunctionEnd
 
