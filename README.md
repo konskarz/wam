@@ -14,30 +14,29 @@ WAM is an INI-driven NSIS toolkit for building portable workflows, automating ap
 ### Shared
 
 - Support basic command-line options for controlling installer/launcher behavior.
-- Recognize system and WAM-specific environment variables for portable paths and commands.
-- Can run silently or interactively.
-- Can run with elevated privileges when required.
-- NSIS-based interface for app lists and live logging.
+- Supports Windows and WAM-specific environment variables in INI values and command-line options.
+- Can run silently.
+- Can run with elevated privileges.
 
 ### PAI
 
-- Installs applications, skipping any already installed.
-- Can fetch sources from URLs or use pre-downloaded offline files.
-- Can replace existing source files, skipping any that are missing.
-- Handles archive extraction, directory renaming, and multi-step execution pipelines for general-purpose automation.
-- Supports batch processing via INI sections.
-- Supports multi-select app lists.
-- Can replace program directories/files, skipping any that are not missing.
+- Can install applications.
+- Can fetch source files from URLs or use pre-downloaded files.
+- Can replace existing source files and existing program directories or files.
+- Supports source file extraction, file and directory renaming, and sequential command execution.
+- Supports batch processing.
 - Uses 7z.exe and 7z.dll from 7-Zip (GNU LGPL): [7-zip.org](https://www.7-zip.org/).
+- Uses innounp (GNU GPLv2): [innounp.sourceforge.net](https://innounp.sourceforge.net/).
 
 ### PAL
 
-- Launches one application per execution.
-- Can fall back to installer if the executable is missing.
-- Supports passing command-line arguments to launched applications, environment variable modification, and path adjustments.
-- Can back up and restore local files, directories, and registry keys.
-- Can apply program settings and use a temporary directory.
-- Supports pre- and post-execution hooks.
+- Can launch one application per execution.
+- Can run an installer if the main executable is missing.
+- Supports passing command-line arguments to launched applications.
+- Supports environment variable modification.
+- Can back up and restore local directories, files, and registry keys.
+- Can temporarily deploy program settings from directories and registry files.
+- Supports pre- and post-execution commands.
 
 ## Interface
 

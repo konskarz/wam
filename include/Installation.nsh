@@ -75,6 +75,7 @@ FunctionEnd
 
 Function ProcessTarget
 	Call Process7Z
+	Call ProcessINN
 	Call ProcessMSI
 	Call ProcessTAR
 	Call ProcessRename
@@ -92,6 +93,23 @@ Function Process7Z
 			File /oname=$PLUGINSDIR\7z.exe ".\external\7z\7z.exe"
 		Ready:
 		nsExec::ExecToLog '"$PLUGINSDIR\7z.exe" x "$SourceFile" -o"$0" -y'
+		Pop $0
+		StrCmp $0 "0" Done
+			DetailPrint "Status: $0"
+			SetErrors
+	Done:
+	Pop $0
+FunctionEnd
+
+Function ProcessINN
+	Push $0
+	${ReadAndExpandINIEntry} "$SectionName" "inn" $0
+	IfErrors Done
+		InitPluginsDir
+		IfFileExists "$PLUGINSDIR\innounp.exe" Ready
+			File /oname=$PLUGINSDIR\innounp.exe ".\external\innounp\innounp.exe"
+		Ready:
+		nsExec::ExecToLog '"$PLUGINSDIR\innounp.exe" -x -b -y -c"{app}" -d"$0" "$SourceFile"'
 		Pop $0
 		StrCmp $0 "0" Done
 			DetailPrint "Status: $0"
