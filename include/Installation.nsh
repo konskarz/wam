@@ -21,6 +21,15 @@ FunctionEnd
 !addPluginDir ".\external\Inetc"
 
 Function ProcessSource
+	Call DownloadSource
+	IfErrors Errors
+		Call VerifySource
+		Return
+	Errors:
+	SetErrors
+FunctionEnd
+
+Function DownloadSource
 	IfFileExists "$SourceFile" 0 +2
 		Return
 	Push $0
@@ -28,8 +37,7 @@ Function ProcessSource
 	${ReadINIEntry} "$SectionName" "url" $1
 	IfErrors Errors
 		${GetParent} "$SourceFile" $0
-		IfFileExists "$0" +2
-			CreateDirectory "$0"
+		CreateDirectory "$0"
 		Push /END
 		Push "$SourceFile"
 		Push "$1"
@@ -48,6 +56,40 @@ Function ProcessSource
 	Errors:
 	SetErrors
 	Done:
+	Pop $1
+	Pop $0
+FunctionEnd
+
+!addPluginDir ".\external\filecheck"
+
+Function VerifySource
+	Push $0
+	Push $1
+	Push $2
+	Push $3
+	StrCpy $0 "Not specified"
+	StrCpy $1 "Not specified"
+	StrCpy $2 "Not specified"
+	StrCpy $3 "Not calculated"
+	${ReadINIEntry} "$SectionName" "sha" $0
+	IfErrors Done
+		${WordFind} "$0" ":" "+01" $1
+		${WordFind} "$0" ":" "+02}*" $2
+		StrCmp "$1" "" Errors
+		StrCmp "$2" "" Errors
+			filecheck::calcFileHash "$SourceFile" $1
+			Pop $3
+			StrCmp "$3" "$2" Done
+		Errors:
+		DetailPrint "Source verification: $SourceFile"
+		DetailPrint "Specification: $0"
+		DetailPrint "Algorithm: $1"
+		DetailPrint "Expected: $2"
+		DetailPrint "Actual: $3"
+		SetErrors
+	Done:
+	Pop $3
+	Pop $2
 	Pop $1
 	Pop $0
 FunctionEnd

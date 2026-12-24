@@ -22,6 +22,7 @@ WAM is an INI-driven NSIS toolkit for building portable workflows, automating ap
 
 - Can install applications.
 - Can fetch source files from URLs or use pre-downloaded files.
+- Supports source file hash verification.
 - Can replace existing source files and existing program directories or files.
 - Supports source file extraction, file and directory renaming, and sequential command execution.
 - Supports batch processing.
