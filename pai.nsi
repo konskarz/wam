@@ -2,6 +2,7 @@
 !define INSTTITLE "Portable Applications Installer"
 !define INSTINTRO "$INSTDIR"
 !define INSTINFO "Applications:"
+!define INSTINSTALL "Install"
 
 !include ".\include\InitInstaller.nsh"
 !include ".\include\ConfigurationAccess.nsh"

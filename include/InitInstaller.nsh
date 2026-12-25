@@ -20,10 +20,15 @@ Var Title
 Var Intro
 Var Info
 Var Brand
+Var Install
+Var Cancel
+Var Close
 
 Caption "$Title"
 ComponentText "$Intro" "" "$Info"
 BrandingText "$Brand"
+InstallButtonText "$Install"
+MiscButtonText "" "" "$Cancel" "$Close"
 
 Var CMD
 Var EXENAME
@@ -66,6 +71,15 @@ Function InitInstaller
 	${ReadAndExpandIniEntry} "$EXENAME" "brand" $Brand
 	IfErrors 0 +2
 		StrCpy $Brand "Nullsoft Install System ${NSIS_VERSION}"
+	${ReadAndExpandIniEntry} "$EXENAME" "install" $Install
+	IfErrors 0 +2
+		StrCpy $Install "${INSTINSTALL}"
+	${ReadAndExpandIniEntry} "$EXENAME" "cancel" $Cancel
+	IfErrors 0 +2
+		StrCpy $Cancel "Cancel"
+	${ReadAndExpandIniEntry} "$EXENAME" "close" $Close
+	IfErrors 0 +2
+		StrCpy $Close "&Close"
 FunctionEnd
 
 Function HandleElevation

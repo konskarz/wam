@@ -41,7 +41,7 @@ WAM is an INI-driven NSIS toolkit for building portable workflows, automating ap
 
 ## Interface
 
-While WAM is designed to run silently, each tool also provides a simple NSIS-based interface for interactive use and live logging, which can help troubleshoot INI configuration or app behavior. Selection: PAI allows multi-select, PAL – single-select.
+While WAM is designed to run silently, each tool also provides a simple NSIS-based interface for interactive use and live logging, which can help troubleshoot INI configuration or app behavior. The installer supports multiple selection, while the launcher single selection.
 
 ### Components
 
@@ -49,7 +49,7 @@ While WAM is designed to run silently, each tool also provides a simple NSIS-bas
 +--------------------------------------------------+
 | Portable Applications Launcher/Installer         |
 +--------------------------------------------------+
-| C:\Path\To\Tools                                 |
+| C:\Users\John\AppData\Local\konskarz.wam         |
 +--------------------------------------------------+
 |                     +--------------------------+ |
 | Applications:       | [ ] Git                  | |
@@ -58,7 +58,7 @@ While WAM is designed to run silently, each tool also provides a simple NSIS-bas
 |                     | [ ] Visual Studio Code   | |
 |                     +--------------------------+ |
 +--------------------------------------------------+
-| [Cancel]                               [Install] |
+| [Cancel]                        [Launch/Install] |
 +--------------------------------------------------+
 ```
 
