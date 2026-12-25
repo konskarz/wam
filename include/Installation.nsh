@@ -4,15 +4,15 @@ Var SourceFile
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
-!include ".\include\LoopThroughINIEntries.nsh"
+!include ".\include\LoopThroughIniEntries.nsh"
 !include ".\include\ExecuteToLog.nsh"
-!include ".\include\FixPathINIEntries.nsh"
+!include ".\include\FixPathIniEntries.nsh"
 
 Function InitInstall
 	Pop $SectionName ; sectionindex
 	SectionGetText $SectionName $SectionName
 	DetailPrint "Section: $SectionName"
-	${ReadAndExpandINIEntry} "$SectionName" "src" $SourceFile
+	${ReadAndExpandIniEntry} "$SectionName" "src" $SourceFile
 	IfErrors 0 Done
 		DetailPrint "Source file is not specified"
 		SetErrors
@@ -35,14 +35,14 @@ Function DownloadSource
 		Return
 	Push $0
 	Push $1
-	${ReadINIEntry} "$SectionName" "url" $1
+	${ReadIniEntry} "$SectionName" "url" $1
 	IfErrors Errors
 		${GetParent} "$SourceFile" $0
 		CreateDirectory "$0"
 		Push /END
 		Push "$SourceFile"
 		Push "$1"
-		${ReadINIEntry} "$SectionName" "hdr" $0
+		${ReadIniEntry} "$SectionName" "hdr" $0
 		IfErrors Download
 			${WordReplace} "$0" "\r\n" "$\r$\n" "+" $0
 			Push "$0"
@@ -72,7 +72,7 @@ Function VerifySource
 	StrCpy $1 "Not specified"
 	StrCpy $2 "Not specified"
 	StrCpy $3 "Not calculated"
-	${ReadINIEntry} "$SectionName" "sha" $0
+	${ReadIniEntry} "$SectionName" "sha" $0
 	IfErrors Done
 		${WordFind} "$0" ":" "+01" $1
 		${WordFind} "$0" ":" "+02}*" $2
@@ -123,13 +123,13 @@ Function ProcessTarget
 	Call ProcessTAR
 	Call ProcessRename
 	Call ProcessExecute
-	${FixPathINIEntries} "$SectionName"
+	${FixPathIniEntries} "$SectionName"
 	Call ProcessCleanup
 FunctionEnd
 
 Function Process7Z
 	Push $0
-	${ReadAndExpandINIEntry} "$SectionName" "7zz" $0
+	${ReadAndExpandIniEntry} "$SectionName" "7zz" $0
 	IfErrors Done
 		InitPluginsDir
 		IfFileExists "$PLUGINSDIR\7z.exe" Ready
@@ -147,7 +147,7 @@ FunctionEnd
 
 Function ProcessINN
 	Push $0
-	${ReadAndExpandINIEntry} "$SectionName" "inn" $0
+	${ReadAndExpandIniEntry} "$SectionName" "inn" $0
 	IfErrors Done
 		InitPluginsDir
 		IfFileExists "$PLUGINSDIR\innounp.exe" Ready
@@ -164,7 +164,7 @@ FunctionEnd
 
 Function ProcessMSI
 	Push $0
-	${ReadAndExpandINIEntry} "$SectionName" "msi" $0
+	${ReadAndExpandIniEntry} "$SectionName" "msi" $0
 	IfErrors Done
 		nsExec::ExecToLog '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
 		Pop $0
@@ -177,7 +177,7 @@ FunctionEnd
 
 Function ProcessTAR
     Push $0
-    ${ReadAndExpandINIEntry} "$SectionName" "tar" $0
+    ${ReadAndExpandIniEntry} "$SectionName" "tar" $0
     IfErrors Done
         CreateDirectory "$0"
         nsExec::ExecToLog '"$SYSDIR\tar.exe" -xf "$SourceFile" -C "$0"'
@@ -192,7 +192,7 @@ FunctionEnd
 Function ProcessRename
 	Push $0
 	Push $1
-	${ReadAndExpandINIEntry} "$SectionName" "ren" $1
+	${ReadAndExpandIniEntry} "$SectionName" "ren" $1
 	IfErrors Done
 		IfFileExists "$1" 0 Done
 			${GetParent} "$1" $0
@@ -203,7 +203,7 @@ Function ProcessRename
 FunctionEnd
 
 Function ProcessExecute
-	${LoopThroughINIEntries} "$SectionName" "ex" "ExecuteEntry"
+	${LoopThroughIniEntries} "$SectionName" "ex" "ExecuteEntry"
 FunctionEnd
 
 Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
@@ -225,7 +225,7 @@ FunctionEnd
 
 Function UpdateTarget
 	Push $0
-	${ReadAndExpandINIEntry} "$SectionName" "upd" $0
+	${ReadAndExpandIniEntry} "$SectionName" "upd" $0
 	IfErrors 0 UpdateSpecified
 		Pop $0
 		Return

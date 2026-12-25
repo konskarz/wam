@@ -56,7 +56,7 @@ Function InitInstaller
 	Call DefineIni
 	${GetParent} "$INI" $INIDIR
 	Call DefineInstDir
-	${ReadINIEntry} "$EXENAME" "delimiter" $DELIMITER
+	${ReadIniEntry} "$EXENAME" "delimiter" $DELIMITER
 	IfErrors 0 +2
 		StrCpy $DELIMITER ";"
 	${ReadAndExpandIniEntry} "$EXENAME" "title" $Title
@@ -110,7 +110,7 @@ FunctionEnd
 Function DefineInstDir
 	StrCmp "$INSTDIR" "${DEFAULTINSTDIR}" +2
 		Return ; modified with /D=path switch
-	${ReadAndExpandINIEntry} "$EXENAME" "instdir" $INSTDIR
+	${ReadAndExpandIniEntry} "$EXENAME" "instdir" $INSTDIR
 	IfErrors 0 Defined
 		StrCpy $INSTDIR "${DEFAULTINSTDIR}"
 		Return

@@ -35,8 +35,8 @@ Var NextInstallButton
 !macroend
 
 Function InitComponents
-	${ReadINIEntry} "$EXENAME" "autorun" $AutoRun
-	${ReadINIEntry} "$EXENAME" "preselect" $PreSelect
+	${ReadIniEntry} "$EXENAME" "autorun" $AutoRun
+	${ReadIniEntry} "$EXENAME" "preselect" $PreSelect
 	ClearErrors
 	${ReadOption} "/A=" $AutoRun
 	${ReadOption} "/P=" $PreSelect

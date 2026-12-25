@@ -3,20 +3,20 @@
 
 !include ".\include\ConfigurationAccess.nsh"
 
-!define LoopThroughINIEntries '!insertmacro LoopThroughINIEntries'
+!define LoopThroughIniEntries '!insertmacro LoopThroughIniEntries'
 
-!macro LoopThroughINIEntries _SECTION _PREFIX _FUNCTION
+!macro LoopThroughIniEntries _SECTION _PREFIX _FUNCTION
 	Push $0
 	Push `${_SECTION}`
 	Push `${_PREFIX}`
 	GetFunctionAddress $0 ${_FUNCTION}
 	Push $0
 	Exch 2
-	Call LoopThroughINIEntries
+	Call LoopThroughIniEntries
 	Pop $0
 !macroend
 
-Function LoopThroughINIEntries
+Function LoopThroughIniEntries
 	Exch $0 ; _SECTION
 	Exch
 	Exch $1 ; _PREFIX

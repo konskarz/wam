@@ -15,7 +15,7 @@ Var SettingsDirectory
 !include ".\include\LoopThroughValues.nsh"
 !include ".\include\Environment.nsh"
 !include ".\include\PortableSettings.nsh"
-!include ".\include\FixPathINIEntries.nsh"
+!include ".\include\FixPathIniEntries.nsh"
 !include ".\include\ExecuteIniCommand.nsh"
 !include ".\include\BackupAndRestore.nsh"
 
@@ -84,7 +84,7 @@ Function ProcessSetup
 	IfErrors 0 +2
 		StrCpy $TemporaryDirectory "$TEMP\$SectionName"
 	${DeployFiles} "$SettingsDirectory" "$TemporaryDirectory"
-	${FixPathINIEntries} "$SectionName"
+	${FixPathIniEntries} "$SectionName"
 	${ModifyRegistry} "$SectionName"
 	${ExecuteIniCommand} "$SectionName" "pre"
 FunctionEnd

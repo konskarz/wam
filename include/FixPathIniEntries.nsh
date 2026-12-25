@@ -6,19 +6,19 @@
 !addPluginDir ".\external\NewTextReplace"
 
 !include ".\include\ConfigurationAccess.nsh"
-!include ".\include\LoopThroughINIEntries.nsh"
+!include ".\include\LoopThroughIniEntries.nsh"
 !include ".\include\FixPath.nsh"
 
-!define FixPathINIEntries '!insertmacro FixPathINIEntries'
+!define FixPathIniEntries '!insertmacro FixPathIniEntries'
 
-!macro FixPathINIEntries _SECTION
+!macro FixPathIniEntries _SECTION
 	Push `${_SECTION}`
-	Call FixPathINIEntries
+	Call FixPathIniEntries
 !macroend
 
-Function FixPathINIEntries
+Function FixPathIniEntries
 	Exch $0 ; _SECTION
-	${LoopThroughINIEntries} "$0" "fp" "FixPathEntry"
+	${LoopThroughIniEntries} "$0" "fp" "FixPathEntry"
 	newtextreplace::_Unload
 	Pop $0
 FunctionEnd
