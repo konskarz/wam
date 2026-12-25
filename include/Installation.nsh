@@ -19,8 +19,6 @@ Function InitInstall
 	Done:
 FunctionEnd
 
-!addPluginDir ".\external\Inetc"
-
 Function ProcessSource
 	Call DownloadSource
 	IfErrors Errors
@@ -29,6 +27,8 @@ Function ProcessSource
 	Errors:
 	SetErrors
 FunctionEnd
+
+!addPluginDir ".\external\Inetc"
 
 Function DownloadSource
 	IfFileExists "$SourceFile" 0 +2
