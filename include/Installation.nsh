@@ -136,11 +136,7 @@ Function Process7Z
 			File /oname=$PLUGINSDIR\7z.dll ".\external\7z\7z.dll"
 			File /oname=$PLUGINSDIR\7z.exe ".\external\7z\7z.exe"
 		Ready:
-		nsExec::ExecToLog '"$PLUGINSDIR\7z.exe" x "$SourceFile" -o"$0" -y'
-		Pop $0
-		StrCmp $0 "0" Done
-			DetailPrint "Status: $0"
-			SetErrors
+		${ExecuteToLog} '"$PLUGINSDIR\7z.exe" x "$SourceFile" -o"$0" -y'
 	Done:
 	Pop $0
 FunctionEnd
@@ -153,11 +149,7 @@ Function ProcessINN
 		IfFileExists "$PLUGINSDIR\innounp.exe" Ready
 			File /oname=$PLUGINSDIR\innounp.exe ".\external\innounp\innounp.exe"
 		Ready:
-		nsExec::ExecToLog '"$PLUGINSDIR\innounp.exe" -x -b -y -c"{app}" -d"$0" "$SourceFile"'
-		Pop $0
-		StrCmp $0 "0" Done
-			DetailPrint "Status: $0"
-			SetErrors
+		${ExecuteToLog} '"$PLUGINSDIR\innounp.exe" -x -b -y -c"{app}" -d"$0" "$SourceFile"'
 	Done:
 	Pop $0
 FunctionEnd
@@ -166,27 +158,19 @@ Function ProcessMSI
 	Push $0
 	${ReadAndExpandIniEntry} "$SectionName" "msi" $0
 	IfErrors Done
-		nsExec::ExecToLog '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
-		Pop $0
-		StrCmp $0 "0" Done
-			DetailPrint "Status: $0"
-			SetErrors
+		${ExecuteToLog} '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
 	Done:
 	Pop $0
 FunctionEnd
 
 Function ProcessTAR
-    Push $0
-    ${ReadAndExpandIniEntry} "$SectionName" "tar" $0
-    IfErrors Done
-        CreateDirectory "$0"
-        nsExec::ExecToLog '"$SYSDIR\tar.exe" -xf "$SourceFile" -C "$0"'
-        Pop $0
-        StrCmp $0 "0" Done
-            DetailPrint "Status: $0"
-            SetErrors
-    Done:
-    Pop $0
+	Push $0
+	${ReadAndExpandIniEntry} "$SectionName" "tar" $0
+	IfErrors Done
+		CreateDirectory "$0"
+		${ExecuteToLog} '"$SYSDIR\tar.exe" -xf "$SourceFile" -C "$0"'
+	Done:
+	Pop $0
 FunctionEnd
 
 Function ProcessRename
@@ -208,8 +192,7 @@ FunctionEnd
 
 Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
 	${ExpandEnvStrPlus} "$3" $3
-	Push "$3"
-	Call ExecuteToLog
+	${ExecuteToLog} '$3'
 FunctionEnd
 
 Function ProcessCleanup

@@ -1,6 +1,13 @@
 ﻿!ifndef EXECUTETOLOG_INCLUDED
 !define EXECUTETOLOG_INCLUDED
 
+!define ExecuteToLog '!insertmacro ExecuteToLog'
+
+!macro ExecuteToLog _COMMAND
+	Push '${_COMMAND}'
+	Call ExecuteToLog
+!macroend
+
 Function ExecuteToLog
 	Exch $0
 	DetailPrint 'Execute: $0'

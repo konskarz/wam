@@ -48,8 +48,7 @@ Function ModifyRegistry
 	${ReadAndExpandIniEntry} "$0" "psr" $1
 	IfErrors Done
 		IfFileExists "$1" 0 Done
-			Push '"$SYSDIR\reg.exe" import "$1"'
-			Call ExecuteToLog
+			${ExecuteToLog} '"$SYSDIR\reg.exe" import "$1"'
 	Done:
 	Pop $1
 	Pop $0

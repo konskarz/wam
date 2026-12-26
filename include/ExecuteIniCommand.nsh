@@ -19,8 +19,7 @@ Function ExecuteIniCommand
 	Push $2 ; command
 	${ReadAndExpandIniEntry} "$1" "$0" $2
 	IfErrors Done
-		Push '$2'
-		Call ExecuteToLog
+		${ExecuteToLog} '$2'
 	Done:
 	Pop $2
 	Pop $1

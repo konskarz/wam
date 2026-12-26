@@ -78,9 +78,9 @@ FunctionEnd
 !define IsOption '!insertmacro IsOption'
 
 !macro IsOption _OPTION
-    Push $0
-    ${GetOptionsS} "$CMD " "${_OPTION} " $0
-    Pop $0
+	Push $0
+	${GetOptionsS} "$CMD " "${_OPTION} " $0
+	Pop $0
 !macroend
 
 !endif
