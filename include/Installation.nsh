@@ -1,5 +1,6 @@
 Var SectionName
 Var SourceFile
+Var UpdatePath
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -17,15 +18,6 @@ Function InitInstall
 		DetailPrint "Source file is not specified"
 		SetErrors
 	Done:
-FunctionEnd
-
-Function ProcessSource
-	Call DownloadSource
-	IfErrors Errors
-		Call VerifySource
-		Return
-	Errors:
-	SetErrors
 FunctionEnd
 
 !addPluginDir ".\external\Inetc"
@@ -107,9 +99,12 @@ FunctionEnd
 Function UpdateSource
 	${DeleteAndRename} "$SourceFile" "$SourceFile.bak"
 	IfErrors Errors
-		Call ProcessSource
-		IfErrors +2
-			Return ; preserve backup for rollback
+		Call DownloadSource
+		IfErrors Restore
+			Call VerifySource
+			IfErrors Restore
+				Return ; preserve backup for rollback
+		Restore:
 		IfFileExists "$SourceFile.bak" 0 Errors
 			${DeleteAndRename} "$SourceFile.bak" "$SourceFile"
 	Errors:
@@ -122,9 +117,10 @@ Function ProcessTarget
 	Call ProcessMSI
 	Call ProcessTAR
 	Call ProcessRename
-	Call ProcessExecute
+	IfErrors 0 +2
+		Return
+	${LoopThroughIniEntries} "$SectionName" "ex" "ExecuteEntry"
 	${FixPathIniEntries} "$SectionName"
-	Call ProcessCleanup
 FunctionEnd
 
 Function Process7Z
@@ -158,7 +154,7 @@ Function ProcessMSI
 	Push $0
 	${ReadAndExpandIniEntry} "$SectionName" "msi" $0
 	IfErrors Done
-		${ExecuteToLog} '"$SYSDIR\msiexec.exe" /a "$SourceFile" /qn TARGETDIR="$0"'
+		${ExecuteToLog} '"$SYSDIR\msiexec.exe" /a "$SourceFile" /quiet /norestart TARGETDIR="$0"'
 	Done:
 	Pop $0
 FunctionEnd
@@ -169,6 +165,8 @@ Function ProcessTAR
 	IfErrors Done
 		CreateDirectory "$0"
 		${ExecuteToLog} '"$SYSDIR\tar.exe" -xf "$SourceFile" -C "$0"'
+		RMDir "$0"
+        ClearErrors
 	Done:
 	Pop $0
 FunctionEnd
@@ -178,16 +176,11 @@ Function ProcessRename
 	Push $1
 	${ReadAndExpandIniEntry} "$SectionName" "ren" $1
 	IfErrors Done
-		IfFileExists "$1" 0 Done
-			${GetParent} "$1" $0
-			Rename "$1" "$0\$SectionName"
+		${GetParent} "$1" $0
+		Rename "$1" "$0\$SectionName"
 	Done:
 	Pop $1
 	Pop $0
-FunctionEnd
-
-Function ProcessExecute
-	${LoopThroughIniEntries} "$SectionName" "ex" "ExecuteEntry"
 FunctionEnd
 
 Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
@@ -196,10 +189,6 @@ Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
 FunctionEnd
 
 Function ProcessCleanup
-	IfErrors 0 NoErrors
-		SetErrors
-		Return
-	NoErrors:
 	IfFileExists "$SourceFile.unp\*.*" 0 +2
 		RMDir /r "$SourceFile.unp"
 	IfFileExists "$SourceFile.bak" 0 +2
@@ -207,35 +196,26 @@ Function ProcessCleanup
 FunctionEnd
 
 Function UpdateTarget
-	Push $0
-	${ReadAndExpandIniEntry} "$SectionName" "upd" $0
-	IfErrors 0 UpdateSpecified
-		Pop $0
+	${ReadAndExpandIniEntry} "$SectionName" "upd" $UpdatePath
+	IfErrors 0 +2
 		Return
-	UpdateSpecified:
-	IfFileExists "$0" 0 BackupDone
-		IfFileExists "$0.bak\*.*" 0 +2
-			RMDir /r "$0.bak"
-		${DeleteAndRename} "$0" "$0.bak"
-	BackupDone:
-	ClearErrors
-	Exch $0
+	IfFileExists "$UpdatePath" 0 NoUpdatePath ; probably removed by a preceding section
+		IfFileExists "$UpdatePath.bak\*.*" 0 +2
+			RMDir /r "$UpdatePath.bak"
+		${DeleteAndRename} "$UpdatePath" "$UpdatePath.bak"
+	NoUpdatePath:
 	Call ProcessTarget
-	Exch $0
-	IfErrors Errors
-		IfFileExists "$0.bak\*.*" 0 +2
-			RMDir /r "$0.bak"
-		IfFileExists "$0.bak" 0 +2
-			Delete "$0.bak"
-		Pop $0
+	IfFileExists "$UpdatePath" 0 Restore
+		IfFileExists "$UpdatePath.bak\*.*" 0 +2
+			RMDir /r "$UpdatePath.bak"
+		IfFileExists "$UpdatePath.bak" 0 +2
+			Delete "$UpdatePath.bak"
 		Return
-	Errors:
-	DetailPrint "Restore: $0"
-	IfFileExists "$0.bak" 0 RestoreDone
-		IfFileExists "$0\*.*" 0 +2
-			RMDir /r "$0"
-		${DeleteAndRename} "$0.bak" "$0"
-	RestoreDone:
-	SetErrors
-	Pop $0
+	Restore:
+	DetailPrint "Restore: $UpdatePath"
+	IfFileExists "$UpdatePath.bak" 0 Done
+		IfFileExists "$UpdatePath\*.*" 0 +2
+			RMDir /r "$UpdatePath"
+		${DeleteAndRename} "$UpdatePath.bak" "$UpdatePath"
+	Done:
 FunctionEnd

@@ -53,17 +53,12 @@ Function InitLaunch
 FunctionEnd
 
 Function IsRunning
-	Push $R0
-	${GetFileName} "$MainExecutablePath" $R0
-	DetailPrint "Find process: $R0"
-	nsExec::ExecToLog '"$SYSDIR\cmd.exe" /C $SYSDIR\tasklist /FO CSV /NH /FI "IMAGENAME eq $R0" | $SYSDIR\find /I "$R0"'
-	Pop $R0
-	ClearErrors
-	StrCmp "$R0" "0" Done
-		DetailPrint "Status: $R0"
+	Push $0
+	${GetFileName} "$MainExecutablePath" $0
+	${ExecuteToLogWithStatus} '"$SYSDIR\cmd.exe" /C $SYSDIR\tasklist /FO CSV /NH /FI "IMAGENAME eq $0" | $SYSDIR\find /I "$0"' $0
+	StrCmp "$0" "0" +2
 		SetErrors
-	Done:
-	Pop $R0
+	Pop $0
 FunctionEnd
 
 Function IsFireAndForget

@@ -32,13 +32,21 @@ Function Install
 FunctionEnd
 
 Function ProcessInstall
-	Call ProcessSource
-	IfErrors +2
-		Call ProcessTarget
+	Call DownloadSource
+	IfErrors Done
+		Call VerifySource
+		IfErrors Done
+			Call ProcessTarget
+			Call ProcessCleanup
+	Done:
+	ClearErrors
 FunctionEnd
 
 Function ProcessUpdate
 	Call UpdateSource
-	IfErrors +2
+	IfErrors Done
 		Call UpdateTarget
+		Call ProcessCleanup
+	Done:
+	ClearErrors
 FunctionEnd
