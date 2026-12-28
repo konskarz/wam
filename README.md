@@ -13,28 +13,27 @@ WAM is an INI-driven NSIS toolkit for building portable workflows, automating ap
 
 ### Shared
 
-- Support basic command-line options for controlling installer/launcher behavior.
+- Supports basic command-line options.
 - Supports Windows and WAM-specific environment variables in INI values and command-line options.
 - Can run silently.
-- Can run with elevated privileges.
+- Can run elevated.
 
 ### PAI
 
-- Can install applications.
+- Can install and update multiple applications.
 - Can fetch source files from URLs or use pre-downloaded files.
 - Supports source file hash verification.
-- Can replace existing source files and existing program directories or files.
-- Supports source file extraction, file and directory renaming, and sequential command execution.
-- Supports batch processing.
-- Uses 7z.exe and 7z.dll from 7-Zip (GNU LGPL): [7-zip.org](https://www.7-zip.org/).
-- Uses innounp (GNU GPLv2): [innounp.sourceforge.net](https://innounp.sourceforge.net/).
+- Supports source file extraction.
+- Supports custom commands.
+- Uses `7z.exe` and `7z.dll` (GNU LGPL): [7-zip.org](https://www.7-zip.org/).
+- Uses `innounp.exe` (GNU GPLv2): [innounp.sourceforge.net](https://innounp.sourceforge.net/).
 
 ### PAL
 
 - Can launch one application per execution.
 - Can run an installer if the main executable is missing.
-- Supports passing command-line arguments to launched applications.
-- Supports environment variable modification.
+- Can pass command-line arguments to the application.
+- Can modify environment variables.
 - Can back up and restore local directories, files, and registry keys.
 - Can temporarily deploy program settings from directories and registry files.
 - Supports pre- and post-execution commands.
