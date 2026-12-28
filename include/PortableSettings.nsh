@@ -14,23 +14,20 @@
 !macroend
 
 Function DeployFiles
-	Exch $0 ; _DESTINATION
+	Exch $0
 	Exch
-	Exch $1 ; _SOURCE
+	Exch $1
 	Exch
-
-	IfFileExists "$0" Done
-		StrCmp "$1" "" Done
-			IfFileExists "$1" 0 Done
-				CreateDirectory "$0"
-				CopyFiles /SILENT "$1\*.*" "$0"
-				${Locate} "$0" "/L=F" "ResetFileAttributes"
+	IfFileExists "$1" 0 Done
+		CreateDirectory "$0"
+		CopyFiles /SILENT "$1\*.*" "$0"
+		${Locate} "$0" "/L=F" "ResetFileAttributes"
 	Done:
 	Pop $0
 	Pop $1
 FunctionEnd
 
-Function ResetFileAttributes ; $R9 = file
+Function ResetFileAttributes ; $R9 = FILE
 	SetFileAttributes $R9 0
 	Push $0
 FunctionEnd
@@ -43,9 +40,9 @@ FunctionEnd
 !macroend
 
 Function ModifyRegistry
-	Exch $0 ; _SECTION
-	Push $1 ; REGISTRY_FILE
-	${ReadAndExpandIniEntry} "$0" "psr" $1
+	Exch $0
+	Push $1
+	${ReadAndExpandIniEntry} "$0" "rsp" $1
 	IfErrors Done
 		IfFileExists "$1" 0 Done
 			${ExecuteToLog} '"$SYSDIR\reg.exe" import "$1"'

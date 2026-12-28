@@ -8,8 +8,9 @@ Var WorkingDirectory
 Var LocalFiles
 Var LocalDirectories
 Var LocalRegistryKeys
-Var TemporaryDirectory
-Var SettingsDirectory
+Var PortableSettingsDirectory
+Var PermanentSettingsPath
+Var TemporarySettingsPath
 
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
@@ -57,22 +58,31 @@ FunctionEnd
 
 Function IsFireAndForget
 	Push $0
-	${ReadAndExpandIniEntry} "$SectionName" "lfl" $LocalFiles
-	${ReadAndExpandIniEntry} "$SectionName" "ldl" $LocalDirectories
-	${ReadIniEntry} "$SectionName" "lrl" $LocalRegistryKeys
-	${ReadAndExpandIniEntry} "$SectionName" "psd" $SettingsDirectory
-	${ReadAndExpandIniEntry} "$SectionName" "pst" $0
+	${ReadAndExpandIniEntry} "$SectionName" "fbr" $LocalFiles
+	${ReadAndExpandIniEntry} "$SectionName" "dbr" $LocalDirectories
+	${ReadIniEntry} "$SectionName" "rbr" $LocalRegistryKeys
+	${ReadAndExpandIniEntry} "$SectionName" "tsp" $TemporarySettingsPath
+	${ReadAndExpandIniEntry} "$SectionName" "ps1" $0
 	ClearErrors
-	StrCmp "$LocalFiles$LocalDirectories$LocalRegistryKeys$SettingsDirectory$0" "" +2
+	${ReadAndExpandIniEntry} "$SectionName" "psp" $PermanentSettingsPath
+	IfErrors +2
+		StrCpy $TemporarySettingsPath ""
+	StrCmp "$LocalFiles$LocalDirectories$LocalRegistryKeys$TemporarySettingsPath$0" "" +2
 		SetErrors
 	Pop $0
 FunctionEnd
 
 Function ProcessSetup
-	${ReadAndExpandIniEntry} "$SectionName" "tmp" $TemporaryDirectory
+	${ReadAndExpandIniEntry} "$SectionName" "psd" $PortableSettingsDirectory
 	IfErrors 0 +2
-		StrCpy $TemporaryDirectory "$TEMP\$SectionName"
-	${DeployFiles} "$SettingsDirectory" "$TemporaryDirectory"
+		StrCpy $PortableSettingsDirectory "$TEMP\$SectionName"
+	IfFileExists "$PortableSettingsDirectory" PermanentDone
+		StrCmp "$PermanentSettingsPath" "" PermanentDone
+			${DeployFiles} "$PermanentSettingsPath" "$PortableSettingsDirectory"
+	PermanentDone:
+	StrCmp "$TemporarySettingsPath" "" TemporaryDone
+		${DeployFiles} "$TemporarySettingsPath" "$PortableSettingsDirectory"
+	TemporaryDone:
 	${FixPathIniEntries} "$SectionName"
 	${ModifyRegistry} "$SectionName"
 	${ExecuteIniCommands} "$SectionName" "pr"
@@ -125,8 +135,10 @@ FunctionEnd
 
 Function ProcessTeardown
 	${ExecuteIniCommands} "$SectionName" "ps"
-	IfFileExists "$TemporaryDirectory" 0 +2
-		RMDir /r "$TemporaryDirectory\"
+	StrCmp "$PermanentSettingsPath" "" 0 Done
+		IfFileExists "$PortableSettingsDirectory" 0 Done
+			RMDir /r "$PortableSettingsDirectory\"
+	Done:
 FunctionEnd
 
 Function ProcessRestore
