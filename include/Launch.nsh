@@ -3,6 +3,8 @@
 Var SectionName
 Var MainExecutablePath
 Var CommandLineArguments
+Var AdditionalPath
+Var EnvironmentVariables
 Var WorkingDirectory
 Var LocalFiles
 Var LocalDirectories
@@ -39,14 +41,8 @@ Function InitLaunch
 		IfFileExists "$MainExecutablePath" +2
 			ExecWait $0
 	NoInstallCommand:
-	${ReadAndExpandIniEntry} "$SectionName" "pth" $0
-	IfErrors NoAdditionalPath
-		${SetPath} $0
-	NoAdditionalPath:
-	${ReadAndExpandIniEntry} "$SectionName" "env" $0
-	IfErrors NoEnvironmentVariables
-		${LoopThroughValues} "$0" "$DELIMITER" "SetEnv"
-	NoEnvironmentVariables:
+	${ReadAndExpandIniEntry} "$SectionName" "pth" $AdditionalPath
+	${ReadAndExpandIniEntry} "$SectionName" "env" $EnvironmentVariables
 	${ReadAndExpandIniEntry} "$SectionName" "cwd" $WorkingDirectory
 	ClearErrors
 	Pop $0
@@ -84,6 +80,15 @@ Function ProcessSetup
 	${ExecuteIniCommand} "$SectionName" "pre"
 FunctionEnd
 
+Function ProcessEnvironment
+	StrCmp "$AdditionalPath" "" NoAdditionalPath
+		${SetPath} $AdditionalPath
+	NoAdditionalPath:
+	StrCmp "$EnvironmentVariables" "" Done
+		${LoopThroughValues} "$EnvironmentVariables" "$DELIMITER" "SetEnv"
+	Done:
+FunctionEnd
+
 Function Execute
 	StrCmp "$WorkingDirectory" "" +2
 		StrCpy $OUTDIR "$WorkingDirectory"
@@ -115,6 +120,7 @@ Function ExecuteAndWait
 	StrCmp "$WorkingDirectory" "" +2
 		StrCpy $OUTDIR "$WorkingDirectory"
 	StrCmp "$CommandLineArguments" "" NoArguments
+		DetailPrint "Parameters: $CommandLineArguments"
 		ExecShellWait "" "$MainExecutablePath" "$CommandLineArguments"
 		Return
 	NoArguments:

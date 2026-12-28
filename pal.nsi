@@ -19,17 +19,20 @@ Function Install
 		Return
 	Call IsRunning
 	IfErrors NotRunning
+		Call ProcessEnvironment
 		Call Execute
 		Return
 	NotRunning:
 	Call IsFireAndForget
 	IfErrors NotFireAndForget
 		Call ProcessSetup
+		Call ProcessEnvironment
 		Call Execute
 		Return
 	NotFireAndForget:
 	Call ProcessBackup
 	Call ProcessSetup
+	Call ProcessEnvironment
 	Call ExecuteAndWait
 	Call ProcessTeardown
 	Call ProcessRestore
