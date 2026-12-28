@@ -17,7 +17,7 @@
 !macroend
 
 Function FixPathIniEntries
-	Exch $0 ; _SECTION
+	Exch $0
 	${LoopThroughIniEntries} "$0" "fp" "FixPathEntry"
 	newtextreplace::_Unload
 	Pop $0

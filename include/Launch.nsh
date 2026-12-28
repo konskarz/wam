@@ -4,7 +4,6 @@ Var SectionName
 Var MainExecutablePath
 Var CommandLineArguments
 Var AdditionalPath
-Var EnvironmentVariables
 Var WorkingDirectory
 Var LocalFiles
 Var LocalDirectories
@@ -42,7 +41,6 @@ Function InitLaunch
 			ExecWait $0
 	NoInstallCommand:
 	${ReadAndExpandIniEntry} "$SectionName" "pth" $AdditionalPath
-	${ReadAndExpandIniEntry} "$SectionName" "env" $EnvironmentVariables
 	${ReadAndExpandIniEntry} "$SectionName" "cwd" $WorkingDirectory
 	ClearErrors
 	Pop $0
@@ -84,9 +82,7 @@ Function ProcessEnvironment
 	StrCmp "$AdditionalPath" "" NoAdditionalPath
 		${SetPath} $AdditionalPath
 	NoAdditionalPath:
-	StrCmp "$EnvironmentVariables" "" Done
-		${LoopThroughValues} "$EnvironmentVariables" "$DELIMITER" "SetEnv"
-	Done:
+	${SetEnvIniEntries} "$SectionName"
 FunctionEnd
 
 Function Execute
