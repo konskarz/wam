@@ -31,11 +31,12 @@ WAM is an INI-driven NSIS toolkit for building portable workflows, automating ap
 ### PAL
 
 - Can launch one application per execution.
-- Can run an installer if the main executable is missing.
+- Can run an installer if the main executable or any required package is missing.
 - Can pass command-line arguments to the application.
 - Can modify environment variables.
 - Can back up and restore local directories, files, and registry keys.
-- Can temporarily deploy program settings from directories and registry files.
+- Can deploy program settings from directories.
+- Can import program settings from registry files.
 - Supports pre- and post-execution commands.
 
 ## Interface

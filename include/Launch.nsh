@@ -2,6 +2,7 @@
 
 Var SectionName
 Var MainExecutablePath
+Var InstallCommand
 Var CommandLineArguments
 Var AdditionalPath
 Var WorkingDirectory
@@ -14,12 +15,13 @@ Var TemporarySettingsPath
 
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
+!include ".\include\LoopThroughIniEntries.nsh"
 !include ".\include\LoopThroughValues.nsh"
-!include ".\include\Environment.nsh"
 !include ".\include\PortableSettings.nsh"
 !include ".\include\FixPathIniEntries.nsh"
 !include ".\include\ExecuteIniCommands.nsh"
 !include ".\include\BackupAndRestore.nsh"
+!include ".\include\Environment.nsh"
 
 Function InitLaunch
 	Pop $SectionName
@@ -31,20 +33,34 @@ Function InitLaunch
 		SetErrors
 		Return
 	MainExecutableSpecified:
+	${ReadAndExpandIniEntry} "$SectionName" "ins" $InstallCommand
+	IfErrors +2
+		Call CheckRequiredPackages
 	Push $0
 	${ReadOption} "/arg=" $CommandLineArguments
 	${ReadAndExpandIniEntry} "$SectionName" "arg" $0
 	IfErrors +2
 		StrCpy $CommandLineArguments '$0 $CommandLineArguments'
-	${ReadAndExpandIniEntry} "$SectionName" "ins" $0
-	IfErrors NoInstallCommand
-		IfFileExists "$MainExecutablePath" +2
-			ExecWait $0
-	NoInstallCommand:
 	${ReadAndExpandIniEntry} "$SectionName" "pth" $AdditionalPath
 	${ReadAndExpandIniEntry} "$SectionName" "cwd" $WorkingDirectory
 	ClearErrors
 	Pop $0
+FunctionEnd
+
+Function CheckRequiredPackages
+	IfFileExists "$MainExecutablePath" MainExecutableExist
+		ExecWait $InstallCommand
+		Return
+	MainExecutableExist:
+	${LoopThroughIniEntries} "$SectionName" "rp" "CheckRequiredPackage"
+FunctionEnd
+
+Function CheckRequiredPackage ; $3 = ENTRY, $4 = INDEX
+	${ExpandEnvStrPlus} "$3" $3
+	IfFileExists "$3" Done
+		ExecWait $InstallCommand
+		StrCpy $4 0
+	Done:
 FunctionEnd
 
 Function IsRunning
