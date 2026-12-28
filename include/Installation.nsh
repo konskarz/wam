@@ -5,8 +5,8 @@ Var UpdatePath
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
 !include ".\include\ConfigurationAccess.nsh"
-!include ".\include\LoopThroughIniEntries.nsh"
 !include ".\include\ExecuteToLog.nsh"
+!include ".\include\ExecuteIniCommands.nsh"
 !include ".\include\FixPathIniEntries.nsh"
 
 Function InitInstall
@@ -119,7 +119,7 @@ Function ProcessTarget
 	Call ProcessRename
 	IfErrors 0 +2
 		Return
-	${LoopThroughIniEntries} "$SectionName" "ex" "ExecuteEntry"
+	${ExecuteIniCommands} "$SectionName" "ex"
 	${FixPathIniEntries} "$SectionName"
 FunctionEnd
 
@@ -181,11 +181,6 @@ Function ProcessRename
 	Done:
 	Pop $1
 	Pop $0
-FunctionEnd
-
-Function ExecuteEntry ; $3 = ENTRY, $4 = INDEX
-	${ExpandEnvStrPlus} "$3" $3
-	${ExecuteToLog} '$3'
 FunctionEnd
 
 Function ProcessCleanup

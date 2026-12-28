@@ -17,7 +17,7 @@ Var SettingsDirectory
 !include ".\include\Environment.nsh"
 !include ".\include\PortableSettings.nsh"
 !include ".\include\FixPathIniEntries.nsh"
-!include ".\include\ExecuteIniCommand.nsh"
+!include ".\include\ExecuteIniCommands.nsh"
 !include ".\include\BackupAndRestore.nsh"
 
 Function InitLaunch
@@ -75,7 +75,7 @@ Function ProcessSetup
 	${DeployFiles} "$SettingsDirectory" "$TemporaryDirectory"
 	${FixPathIniEntries} "$SectionName"
 	${ModifyRegistry} "$SectionName"
-	${ExecuteIniCommand} "$SectionName" "pre"
+	${ExecuteIniCommands} "$SectionName" "pr"
 FunctionEnd
 
 Function ProcessEnvironment
@@ -124,7 +124,7 @@ Function ExecuteAndWait
 FunctionEnd
 
 Function ProcessTeardown
-	${ExecuteIniCommand} "$SectionName" "pst"
+	${ExecuteIniCommands} "$SectionName" "ps"
 	IfFileExists "$TemporaryDirectory" 0 +2
 		RMDir /r "$TemporaryDirectory\"
 FunctionEnd
