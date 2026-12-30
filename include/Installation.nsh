@@ -1,6 +1,6 @@
 Var SectionName
+Var TargetPath
 Var SourceFile
-Var UpdatePath
 
 !include "WordFunc.nsh"
 !include "FileFunc.nsh"
@@ -13,6 +13,8 @@ Function InitInstall
 	Pop $SectionName ; sectionindex
 	SectionGetText $SectionName $SectionName
 	DetailPrint "Section: $SectionName"
+	${ReadAndExpandIniEntry} "$SectionName" "trg" $TargetPath
+	ClearErrors
 	${ReadAndExpandIniEntry} "$SectionName" "src" $SourceFile
 	IfErrors 0 Done
 		DetailPrint "Source file is not specified"
@@ -116,9 +118,11 @@ Function ProcessTarget
 	Call ProcessINN
 	Call ProcessMSI
 	Call ProcessTAR
-	Call ProcessRename
-	IfErrors 0 +2
-		Return
+	StrCmp "$TargetPath" "" NoTarget
+		Call CopyRename
+		IfErrors 0 +2
+			Return
+	NoTarget:
 	${ExecuteIniCommands} "$SectionName" "ex"
 	${FixPathIniEntries} "$SectionName"
 FunctionEnd
@@ -171,14 +175,30 @@ Function ProcessTAR
 	Pop $0
 FunctionEnd
 
-Function ProcessRename
+Function CopyRename
 	Push $0
 	Push $1
-	${ReadAndExpandIniEntry} "$SectionName" "ren" $1
-	IfErrors Done
-		${GetParent} "$1" $0
-		Rename "$1" "$0\$SectionName"
-	Done:
+	Push $2
+	StrCpy $2 0
+	${ReadAndExpandIniEntry} "$SectionName" "cpf" $0
+	IfErrors CopyDone
+		${GetParent} "$TargetPath" $1
+		CreateDirectory "$1"
+		System::Call 'kernel32::CopyFile(t r0, t "$TargetPath", i 0) i .r1'
+		StrCmp "$1" "0" 0 CopyDone
+			StrCpy $2 1
+	CopyDone:
+	${ReadAndExpandIniEntry} "$SectionName" "ren" $0
+	IfErrors RenameDone
+		${GetParent} "$TargetPath" $1
+		CreateDirectory "$1"
+		Rename "$0" "$TargetPath"
+		IfErrors 0 RenameDone
+			StrCpy $2 1
+	RenameDone:
+	StrCmp "$2" "0" +2
+		SetErrors
+	Pop $2
 	Pop $1
 	Pop $0
 FunctionEnd
@@ -191,26 +211,24 @@ Function ProcessCleanup
 FunctionEnd
 
 Function UpdateTarget
-	${ReadAndExpandIniEntry} "$SectionName" "upd" $UpdatePath
-	IfErrors 0 +2
-		Return
-	IfFileExists "$UpdatePath" 0 NoUpdatePath ; probably removed by a preceding section
-		IfFileExists "$UpdatePath.bak\*.*" 0 +2
-			RMDir /r "$UpdatePath.bak"
-		${DeleteAndRename} "$UpdatePath" "$UpdatePath.bak"
-	NoUpdatePath:
+	StrCmp "$TargetPath" "" Done
+	IfFileExists "$TargetPath" 0 NoTargetPath ; probably removed by a preceding section
+		IfFileExists "$TargetPath.bak\*.*" 0 +2
+			RMDir /r "$TargetPath.bak"
+		${DeleteAndRename} "$TargetPath" "$TargetPath.bak"
+	NoTargetPath:
 	Call ProcessTarget
-	IfFileExists "$UpdatePath" 0 Restore
-		IfFileExists "$UpdatePath.bak\*.*" 0 +2
-			RMDir /r "$UpdatePath.bak"
-		IfFileExists "$UpdatePath.bak" 0 +2
-			Delete "$UpdatePath.bak"
+	IfFileExists "$TargetPath" 0 Restore
+		IfFileExists "$TargetPath.bak\*.*" 0 +2
+			RMDir /r "$TargetPath.bak"
+		IfFileExists "$TargetPath.bak" 0 +2
+			Delete "$TargetPath.bak"
 		Return
 	Restore:
-	DetailPrint "Restore: $UpdatePath"
-	IfFileExists "$UpdatePath.bak" 0 Done
-		IfFileExists "$UpdatePath\*.*" 0 +2
-			RMDir /r "$UpdatePath"
-		${DeleteAndRename} "$UpdatePath.bak" "$UpdatePath"
+	DetailPrint "Restore: $TargetPath"
+	IfFileExists "$TargetPath.bak" 0 Done
+		IfFileExists "$TargetPath\*.*" 0 +2
+			RMDir /r "$TargetPath"
+		${DeleteAndRename} "$TargetPath.bak" "$TargetPath"
 	Done:
 FunctionEnd

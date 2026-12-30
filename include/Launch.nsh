@@ -151,7 +151,7 @@ FunctionEnd
 
 Function ProcessTeardown
 	${ExecuteIniCommands} "$SectionName" "ps"
-	StrCmp "$PermanentSettingsPath" "" 0 Done
+	StrCmp "$TemporarySettingsPath" "" Done
 		IfFileExists "$PortableSettingsDirectory" 0 Done
 			RMDir /r "$PortableSettingsDirectory\"
 	Done:
